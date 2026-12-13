@@ -1,0 +1,40 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import mongoose from 'mongoose';
+import { config } from './config.js';
+import authRoutes from './routes/auth.js';
+import userRoutes from './routes/users.js';
+import problemeRoutes from './routes/problemes.js';
+import categorieRoutes from './routes/categories.js';
+import reponseRoutes, { reponsesDuProbleme } from './routes/reponses.js';
+import commentaireRoutes from './routes/commentaires.js';
+import adminRoutes from './routes/admin.js';
+import { errorHandler, notFoundRoute } from './middleware/error.js';
+
+export function createApp() {
+  const app = express();
+  app.use(helmet());
+  app.use(cors({ origin: config.clientUrl }));
+  app.use(express.json({ limit: '1mb' }));
+
+  app.get('/api/sante', (req, res) => {
+    res.json({ ok: true, mongo: mongoose.connection.readyState === 1 ? 'connecté' : 'déconnecté' });
+  });
+
+  // Partie 1
+  app.use('/api/auth', authRoutes);
+  app.use('/api/utilisateurs', userRoutes);
+  // Partie 2
+  app.use('/api/problemes', problemeRoutes);
+  app.use('/api/categories', categorieRoutes);
+  // Partie 3
+  app.use('/api/problemes/:id', reponsesDuProbleme);
+  app.use('/api/reponses', reponseRoutes);
+  app.use('/api/commentaires', commentaireRoutes);
+  app.use('/api/admin', adminRoutes);
+
+  app.use('/api', notFoundRoute);
+  app.use(errorHandler);
+  return app;
+}

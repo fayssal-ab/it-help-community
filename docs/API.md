@@ -1,0 +1,64 @@
+# API REST — contrat
+
+Base : `http://localhost:4000/api` (le client Vite redirige `/api` vers ce serveur).
+Format : JSON. Authentification : en-tête `Authorization: Bearer <jeton>` (reçu à l'inscription ou à la connexion).
+Erreurs : `{ "message": "…", "details": { "champ": "…" } }` avec le code HTTP (400, 401, 403, 404, 409, 423, 501).
+
+## Partie 1 — fait
+
+| Méthode | Route | Accès | Corps | Réponse |
+|---|---|---|---|---|
+| POST | `/auth/inscription` | public | `{ prenom, nom, email, password, role?: 'User' \| 'Helper' }` | 201 `{ token, user }` · 409 e-mail déjà utilisé |
+| POST | `/auth/connexion` | public | `{ email, password }` | 200 `{ token, user }` · 401 `{ details.remainingAttempts }` · 423 bloqué · 403 suspendu |
+| GET | `/auth/moi` | membre | | `{ user }` |
+| GET | `/utilisateurs/moi` | membre | | `{ user }` |
+| PATCH | `/utilisateurs/moi` | membre | `{ prenom?, nom?, bio?, specialites?: string[] }` | `{ user }` |
+| PATCH | `/utilisateurs/moi/mot-de-passe` | membre | `{ ancien, nouveau }` | `{ message }` |
+| GET | `/utilisateurs/:id` | membre | | `{ user }` (sans e-mail) |
+| GET | `/sante` | public | | `{ ok, mongo }` |
+
+`user` = `{ id, prenom, nom, email, role, statut, bio, specialites, nbreReponses, createdAt }`.
+
+## Partie 2 — à coder
+
+| Méthode | Route | Accès | Notes |
+|---|---|---|---|
+| GET | `/problemes?statut=&categorie=&tag=&q=&page=` | public | fil + recherche, 20 par page |
+| GET | `/problemes/mes-demandes` | membre | |
+| GET | `/problemes/:id` | public | +1 vue |
+| POST | `/problemes` | membre | `{ titre, description, categorie, tags?, systeme?, urgent? }` → 201, statut OUVERT |
+| PATCH | `/problemes/:id` | auteur | |
+| DELETE | `/problemes/:id` | auteur ou Admin | |
+| GET | `/categories` | public | |
+| POST | `/categories` | Admin | `{ libelle, description? }` |
+
+## Partie 3 — à coder
+
+| Méthode | Route | Accès | Notes |
+|---|---|---|---|
+| GET | `/problemes/:id/reponses` | public | acceptée en premier |
+| POST | `/problemes/:id/reponses` | Helper, Admin | `{ contenu }` → problème EN_COURS |
+| PATCH | `/reponses/:id` | auteur de la réponse | |
+| POST | `/reponses/:id/accepter` | auteur du problème | problème RESOLU |
+| POST | `/problemes/:id/cloturer` | auteur du problème | |
+| GET | `/commentaires?cible=Probleme\|Reponse&cibleId=` | public | |
+| POST | `/commentaires` | membre | `{ cible, cibleId, contenu }` |
+| DELETE | `/commentaires/:id` | auteur ou Admin | |
+| GET | `/admin/stats` | Admin | |
+| GET | `/admin/utilisateurs?q=&statut=` | Admin | |
+| PATCH | `/admin/utilisateurs/:id` | Admin | `{ statut?, role? }` |
+| DELETE | `/admin/problemes/:id`, `/admin/reponses/:id` | Admin | modération |
+
+Exemple dans une route (Partie 2) :
+
+```js
+import { requireAuth } from '../middleware/auth.js';
+import { badRequest } from '../utils/httpError.js';
+
+router.post('/', requireAuth, async (req, res) => {
+  const { titre, description } = req.body;
+  if (!titre || !description) throw badRequest('Titre et description obligatoires');
+  const probleme = await Problem.create({ titre, description, auteur: req.user._id, statut: 'OUVERT' });
+  res.status(201).json({ probleme });
+});
+```

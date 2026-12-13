@@ -1,0 +1,13 @@
+# Base MongoDB locale pour le développement : docker compose up -d
+services:
+  mongo:
+    image: mongo:8
+    container_name: ithelp-mongo
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - ithelp-mongo-data:/data/db
+    restart: unless-stopped
+
+volumes:
+  ithelp-mongo-data:
