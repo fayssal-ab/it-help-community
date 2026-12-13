@@ -39,7 +39,7 @@ Mini-projet NoSQL — EMSI, 4IIR, Groupe 22 — encadré par Pr. Aniss Moumen (2
 | **2. Problèmes, catégories et recherche** | EL HARRAK Ilyass | BF03, BF04, BF07 | à faire |
 | **3. Réponses, commentaires, clôture et administration** | RABI Aymane | BF05, BF06, BF08, BF09 | à faire |
 
-La liste détaillée des tâches est dans [docs/TACHES.md](docs/TACHES.md), et le contrat de l'API dans [docs/API.md](docs/API.md). Les routes et les pages des parties 2 et 3 existent déjà : elles répondent « à faire » (HTTP 501 / page « À coder ») et il suffit de les remplacer.
+La liste détaillée des tâches est dans [TACHES.md](TACHES.md), et le contrat de l'API dans [docs/API.md](docs/API.md). Les routes et les pages des parties 2 et 3 existent déjà : elles répondent « à faire » (HTTP 501 / page « À coder ») et il suffit de les remplacer.
 
 ## Lancer le projet
 

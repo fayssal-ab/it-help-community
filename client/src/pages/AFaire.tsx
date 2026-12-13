@@ -13,7 +13,7 @@ export default function AFaire({ titre, partie, besoins, maquette }: { titre: st
         <div>
           <p className="font-bold">À coder — Partie {partie}</p>
           <p className="mt-1 text-muted">Besoins : {besoins}. Maquette : <span className="font-mono text-[12.5px]">{maquette}</span>.</p>
-          <p className="mt-1 text-muted">Voir <span className="font-mono text-[12.5px]">docs/TACHES.md</span> pour la liste des tâches.</p>
+          <p className="mt-1 text-muted">Voir <span className="font-mono text-[12.5px]">TACHES.md</span> pour la liste des tâches.</p>
         </div>
       </div>
     </div>

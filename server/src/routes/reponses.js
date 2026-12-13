@@ -1,6 +1,6 @@
 /**
  * PARTIE 3 — Réponses des Helpers et clôture (BF05, BF08).  ⚠ À CODER
- * Voir docs/TACHES.md (Partie 3) et docs/API.md.
+ * Voir TACHES.md (Partie 3) et docs/API.md.
  *
  * Collection `answers` (src/models/Answer.js, à créer) — champs prévus :
  *   probleme (ObjectId → problems, obligatoire), auteur (ObjectId → users, obligatoire),
