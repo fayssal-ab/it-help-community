@@ -1,6 +1,6 @@
 /**
  * PARTIE 2 — Catégories.  ⚠ À CODER
- * Collection `categories` (src/models/Category.js, à créer) : libelle (String, obligatoire, unique), description (String).
+ * Collection `categories` (src/models/Category.js, déjà créé) : libelle (String, obligatoire, unique), description (String).
  *   GET  /api/categories        liste
  *   POST /api/categories        créer (requireRole('Admin'))
  */

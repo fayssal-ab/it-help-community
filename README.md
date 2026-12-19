@@ -39,7 +39,7 @@ Mini-projet NoSQL — EMSI, 4IIR, Groupe 22 — encadré par Pr. Aniss Moumen (2
 | **2. Problèmes, catégories et recherche** | EL HARRAK Ilyass | BF03, BF04, BF07 | à faire |
 | **3. Réponses, commentaires, clôture et administration** | RABI Aymane | BF05, BF06, BF08, BF09 | à faire |
 
-La liste détaillée des tâches est dans [TACHES.md](TACHES.md), et le contrat de l'API dans [docs/API.md](docs/API.md). Les routes et les pages des parties 2 et 3 existent déjà : elles répondent « à faire » (HTTP 501 / page « À coder ») et il suffit de les remplacer.
+La liste détaillée des tâches est dans [TACHES.md](TACHES.md), et le contrat de l'API dans [docs/API.md](docs/API.md). Les cinq collections MongoDB sont déjà créées dans `server/src/models/`. Les routes et les pages des parties 2 et 3 existent déjà : elles répondent « à faire » (HTTP 501 / page « À coder ») et il suffit de les remplacer.
 
 ## Lancer le projet
 
@@ -83,7 +83,7 @@ server/src/
   config.js  db.js       configuration (.env) et connexion MongoDB
   middleware/auth.js     requireAuth, requireRole('Helper', 'Admin')   ← à utiliser dans vos routes
   middleware/error.js    erreurs → JSON en français
-  models/User.js         collection users (Partie 1)
+  models/                toutes les collections : User, Category, Problem, Answer, Comment
   routes/auth.js         /api/auth          (Partie 1)
   routes/users.js        /api/utilisateurs  (Partie 1)
   routes/problemes.js  categories.js        (Partie 2 — à coder)

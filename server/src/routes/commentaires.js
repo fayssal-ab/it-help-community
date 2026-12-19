@@ -1,7 +1,7 @@
 /**
  * PARTIE 3 — Commentaires (BF06).  ⚠ À CODER
- * Collection `comments` (src/models/Comment.js, à créer) — champs prévus :
- *   cible ('Probleme' | 'Reponse'), cibleId (ObjectId, refPath), auteur (ObjectId → users),
+ * Collection `comments` (src/models/Comment.js, déjà créé) — champs :
+ *   cible ('Probleme' | 'Reponse'), cibleId (ObjectId → problems ou answers), auteur (ObjectId → users),
  *   contenu (String, obligatoire), dateCreation via timestamps.
  *
  *   GET    /api/commentaires?cible=Probleme&cibleId=...   commentaires d'un problème ou d'une réponse

@@ -19,6 +19,7 @@ Le contrat de chaque route (URL, accès, corps, réponse) est dans [docs/API.md]
 
 Ce que la Partie 1 vous donne déjà :
 
+- **Base de données** : les cinq modèles sont prêts dans `server/src/models/` ; importez-les avec `import { Problem, Category } from '../models/index.js'`.
 - **Serveur** : `requireAuth` (membre connecté) et `requireRole('Helper', 'Admin')` dans `server/src/middleware/auth.js` ; l'utilisateur connecté est dans `req.user` ; erreurs prêtes : `badRequest()`, `notFound()`, `forbidden()` dans `server/src/utils/httpError.js`.
 - **Client** : `api.get / post / patch / del` dans `client/src/api/client.ts` (le jeton est ajouté tout seul) ; `useAuth()` pour lire l'utilisateur ; composants `Field`, `Alert`, `Avatar`, `RoleBadge`, `Icon` ; classes Tailwind `btn`, `btn-ink`, `btn-lime`, `card`, `input`, `tag`.
 
@@ -48,13 +49,13 @@ Reste pour Fayssal : relire les Pull Requests des parties 2 et 3.
 
 ### Backend
 
-Fichiers : `server/src/routes/problemes.js`, `server/src/routes/categories.js`, nouveaux modèles dans `server/src/models/`.
+Fichiers : `server/src/routes/problemes.js`, `server/src/routes/categories.js`. Les modèles `Category` et `Problem` sont déjà créés.
 
-- [ ] **Modèle `Category`** (collection `categories`) : `libelle` (String, obligatoire, unique), `description` (String)
+- [x] **Modèle `Category`** (collection `categories`) : `libelle` (String, obligatoire, unique), `description` (String)
 - [ ] Catégories d'exemple dans `server/scripts/seed.js` : Réseau, Windows, Linux, Matériel, Logiciels, Sécurité
-- [ ] **Modèle `Problem`** (collection `problems`) :
+- [x] **Modèle `Problem`** (collection `problems`) :
   `titre` (obligatoire), `description` (obligatoire), `categorie` (ObjectId → Category), `tags` ([String]), `systeme` (String), `urgent` (Boolean), `auteur` (ObjectId → User, obligatoire), `statut` (`OUVERT | EN_COURS | RESOLU`, défaut `OUVERT`), `vues` (Number), `nbReponses` (Number), `timestamps: true`, `collection: 'problems'`
-- [ ] Index texte : `problemSchema.index({ titre: 'text', description: 'text', tags: 'text' })`
+- [x] Index texte : `problemSchema.index({ titre: 'text', description: 'text', tags: 'text' })`
 - [ ] `GET /api/categories` (public) et `POST /api/categories` (Admin)
 - [ ] `POST /api/problemes` (BF03) : `requireAuth`, titre et description obligatoires, `auteur = req.user._id`, statut `OUVERT` → 201
 - [ ] `GET /api/problemes` (BF04) : filtres `statut`, `categorie`, `tag`, 20 par page (`page`), tri du plus récent, `populate('auteur', 'prenom nom role')` et `populate('categorie', 'libelle')`
@@ -83,14 +84,14 @@ Fichiers : nouvelles pages dans `client/src/pages/`, puis remplacer les `<AFaire
 
 **Réponses, commentaires, clôture et administration · BF05, BF06, BF08, BF09 · Maquettes 06 détail d'un problème, 10 administration**
 
-⚠ Les réponses et commentaires sont liés aux problèmes de la Partie 2 : commencez par les modèles et l'administration des comptes, puis branchez-vous sur le modèle `Problem` d'Ilyass dès qu'il est sur `main`.
+⚠ Les réponses et commentaires sont liés aux problèmes de la Partie 2 : le modèle `Problem` est déjà sur `main`, vous pouvez donc commencer sans attendre les routes d'Ilyass (créez un problème de test avec `Problem.create`).
 
 ### Backend
 
-Fichiers : `server/src/routes/reponses.js`, `server/src/routes/commentaires.js`, `server/src/routes/admin.js`, nouveaux modèles dans `server/src/models/`.
+Fichiers : `server/src/routes/reponses.js`, `server/src/routes/commentaires.js`, `server/src/routes/admin.js`. Les modèles `Answer` et `Comment` sont déjà créés.
 
-- [ ] **Modèle `Answer`** (collection `answers`) : `probleme` (ObjectId → Problem, obligatoire), `auteur` (ObjectId → User, obligatoire), `contenu` (obligatoire), `estAcceptee` (Boolean, défaut false), `votes` (Number), `timestamps: true`
-- [ ] **Modèle `Comment`** (collection `comments`) : `cible` (`Probleme | Reponse`), `cibleId` (ObjectId, `refPath: 'cible'`), `auteur` (ObjectId → User), `contenu` (obligatoire), `timestamps: true`
+- [x] **Modèle `Answer`** (collection `answers`) : `probleme` (ObjectId → Problem, obligatoire), `auteur` (ObjectId → User, obligatoire), `contenu` (obligatoire), `estAcceptee` (Boolean, défaut false), `votes` (Number), `timestamps: true`
+- [x] **Modèle `Comment`** (collection `comments`) : `cible` (`Probleme | Reponse`), `cibleId` (ObjectId → Problem ou Answer selon `cible`), `auteur` (ObjectId → User), `contenu` (obligatoire), `timestamps: true`
 - [ ] `POST /api/problemes/:id/reponses` (BF05) : Helper ou Admin (déjà protégé par `requireRole`) ; le problème passe `EN_COURS` ; `nbReponses` + 1 sur le problème et sur le Helper (`User.nbreReponses`)
 - [ ] `GET /api/problemes/:id/reponses` : la réponse acceptée en premier, puis les plus récentes
 - [ ] `PATCH /api/reponses/:id` : seulement l'auteur de la réponse

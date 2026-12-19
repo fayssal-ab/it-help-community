@@ -2,7 +2,7 @@
  * PARTIE 2 — Problèmes et catégories (BF03, BF04, BF07).  ⚠ À CODER
  * Voir TACHES.md (Partie 2) et docs/API.md.
  *
- * Collection `problems` (src/models/Problem.js, à créer) — champs prévus :
+ * Collection `problems` (src/models/Problem.js, déjà créé) — champs :
  *   titre (String, obligatoire), description (String, obligatoire), categorie (ObjectId → categories),
  *   tags ([String]), systeme (String), urgent (Boolean), auteur (ObjectId → users, obligatoire),
  *   statut ('OUVERT' | 'EN_COURS' | 'RESOLU', défaut OUVERT), vues (Number), nbReponses (Number), timestamps.
