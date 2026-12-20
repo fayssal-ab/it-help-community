@@ -19,18 +19,20 @@ Erreurs : `{ "message": "…", "details": { "champ": "…" } }` avec le code HTT
 
 `user` = `{ id, prenom, nom, email, role, statut, bio, specialites, nbreReponses, createdAt }`.
 
-## Partie 2 — à coder
+## Partie 2 — fait
 
 | Méthode | Route | Accès | Notes |
 |---|---|---|---|
 | GET | `/problemes?statut=&categorie=&tag=&q=&page=` | public | fil + recherche, 20 par page |
 | GET | `/problemes/mes-demandes` | membre | |
-| GET | `/problemes/:id` | public | +1 vue |
-| POST | `/problemes` | membre | `{ titre, description, categorie, tags?, systeme?, urgent? }` → 201, statut OUVERT |
-| PATCH | `/problemes/:id` | auteur | |
-| DELETE | `/problemes/:id` | auteur ou Admin | |
+| GET | `/problemes/:id` | public | +1 vue, sauf avec `?sansVue=1` (formulaire de modification) |
+| POST | `/problemes` | membre | `{ titre, description, categorie?, tags?, systeme?, urgent? }` → 201, statut OUVERT. En `multipart/form-data` : champ `images`, 3 maximum, JPG / PNG / WEBP, 5 Mo chacune |
+| PATCH | `/problemes/:id` | auteur ou Admin | sans les images |
+| DELETE | `/problemes/:id` | auteur ou Admin | supprime aussi les images du disque |
 | GET | `/categories` | public | |
-| POST | `/categories` | Admin | `{ libelle, description? }` |
+| POST | `/categories` | Admin | `{ libelle, description? }` · 409 si le libellé existe |
+| PATCH | `/categories/:id` | Admin | `{ libelle?, description? }` · 409 si le libellé existe |
+| DELETE | `/categories/:id` | Admin | 409 si des problèmes l'utilisent |
 
 ## Partie 3 — à coder
 

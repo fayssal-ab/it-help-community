@@ -11,6 +11,7 @@ import reponseRoutes, { reponsesDuProbleme } from './routes/reponses.js';
 import commentaireRoutes from './routes/commentaires.js';
 import adminRoutes from './routes/admin.js';
 import { errorHandler, notFoundRoute } from './middleware/error.js';
+import path from 'node:path';
 
 export function createApp() {
   const app = express();
@@ -35,6 +36,7 @@ export function createApp() {
   app.use('/api/admin', adminRoutes);
 
   app.use('/api', notFoundRoute);
+  app.use('/uploads', express.static(path.resolve('uploads')));
   app.use(errorHandler);
   return app;
 }

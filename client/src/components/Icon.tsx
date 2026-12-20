@@ -17,6 +17,10 @@ const PATHS = {
   alert: 'M12 3 2 20h20zM12 10v4M12 17h.01',
   menu: 'M4 6h16M4 12h16M4 18h16',
   x: 'M6 6l12 12M18 6 6 18',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  image: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9h.01',
+  folder: 'M3 6h6l2 2h10v11H3z',
 } as const
 
 export type IconName = keyof typeof PATHS

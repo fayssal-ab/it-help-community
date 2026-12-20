@@ -16,9 +16,9 @@ export function Logo({ dark = false }: { dark?: boolean }) {
 
 const AVATAR_COLORS = ['bg-violet', 'bg-amber text-[#3A2500]', 'bg-green', 'bg-coral', 'bg-blue', 'bg-ink text-lime']
 
-export function Avatar({ user, size = 'md' }: { user: Pick<Utilisateur, 'prenom' | 'nom' | 'id'>; size?: 'sm' | 'md' | 'lg' }) {
+export function Avatar({ user, size = 'md' }: { user: Pick<Utilisateur, 'prenom' | 'nom' | 'id'>; size?: 'sm' | 'md' | 'post' | 'lg' }) {
   const color = AVATAR_COLORS[[...user.id].reduce((n, c) => n + c.charCodeAt(0), 0) % AVATAR_COLORS.length]
-  const dim = { sm: 'size-[26px] text-[10.5px]', md: 'size-[34px] text-[12.5px]', lg: 'size-16 text-xl' }[size]
+  const dim = { sm: 'size-[26px] text-[10.5px]', md: 'size-[34px] text-[12.5px]', post: 'size-11 text-[15px]', lg: 'size-16 text-xl' }[size]
   return (
     <span className={`grid shrink-0 place-items-center rounded-full font-bold text-white ${dim} ${color}`}>
       {user.prenom[0]}{user.nom[0]}
