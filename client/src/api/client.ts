@@ -28,13 +28,15 @@ export const setUnauthorizedHandler = (fn: () => void) => { onUnauthorized = fn 
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = {}
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  // FormData (envoi d'images) : le navigateur définit lui-même le Content-Type avec son « boundary »
+  const isForm = body instanceof FormData
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   const token = tokenStore.get()
   if (token) headers.Authorization = `Bearer ${token}`
 
   let res: Response
   try {
-    res = await fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
+    res = await fetch(`/api${path}`, { method, headers, body: body === undefined || isForm ? body : JSON.stringify(body) })
   } catch {
     throw new ApiError(0, 'Impossible de joindre le serveur. Vérifiez votre connexion.')
   }

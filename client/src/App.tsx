@@ -6,6 +6,13 @@ import Accueil from './pages/Accueil'
 import Connexion from './pages/Connexion'
 import Inscription from './pages/Inscription'
 import Profil from './pages/Profil'
+import FilProblemes from './pages/problemes/FilProblemes'
+import Recherche from './pages/problemes/Recherche'
+import DetailProbleme from './pages/problemes/DetailProbleme'
+import PublierProbleme from './pages/problemes/PublierProbleme'
+import ModifierProbleme from './pages/problemes/ModifierProbleme'
+import MesDemandes from './pages/problemes/MesDemandes'
+import Categories from './pages/categories/Categories'
 import AFaire from './pages/AFaire'
 import NotFound from './pages/NotFound'
 
@@ -20,19 +27,24 @@ export default function App() {
             <Route path="/inscription" element={<Inscription />} />
           </Route>
 
-          <Route element={<RequireAuth />}>
-            <Route element={<Layout />}>
+          <Route element={<Layout />}>
+            {/* Partie 2 — consultation et recherche, ouvertes aux visiteurs */}
+            <Route path="/problemes" element={<FilProblemes />} />
+            <Route path="/recherche" element={<Recherche />} />
+            <Route path="/problemes/:id" element={<DetailProbleme />} />
+
+            <Route element={<RequireAuth />}>
               {/* Partie 1 — Fayssal */}
               <Route path="/profil" element={<Profil />} />
-              {/* Partie 2 — remplacer AFaire par les vraies pages */}
-              <Route path="/problemes" element={<AFaire titre="Fil des problèmes" partie={2} besoins="BF04, BF07" maquette="04_fil_problemes" />} />
-              <Route path="/problemes/nouveau" element={<AFaire titre="Publier un problème" partie={2} besoins="BF03" maquette="05_publier" />} />
-              <Route path="/recherche" element={<AFaire titre="Recherche" partie={2} besoins="BF07" maquette="07_recherche" />} />
-              <Route path="/mes-demandes" element={<AFaire titre="Mes demandes" partie={2} besoins="BF03, BF08" maquette="08_mes_demandes" />} />
-              {/* Partie 3 */}
-              <Route path="/problemes/:id" element={<AFaire titre="Détail d'un problème" partie={3} besoins="BF05, BF06, BF08" maquette="06_detail_probleme" />} />
+              {/* Partie 2 — membres */}
+              <Route path="/problemes/nouveau" element={<PublierProbleme />} />
+              <Route path="/problemes/:id/modifier" element={<ModifierProbleme />} />
+              <Route path="/mes-demandes" element={<MesDemandes />} />
               <Route element={<RequireRole roles={['Admin']} />}>
+                {/* Partie 3 */}
                 <Route path="/admin" element={<AFaire titre="Administration" partie={3} besoins="BF09" maquette="10_admin" />} />
+                {/* Partie 2 */}
+                <Route path="/admin/categories" element={<Categories />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Route>

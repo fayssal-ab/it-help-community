@@ -11,6 +11,7 @@ const problemSchema = new mongoose.Schema(
   {
     titre: { type: String, required: [true, 'Le titre est obligatoire'], trim: true, maxlength: 150 },
     description: { type: String, required: [true, 'La description est obligatoire'], trim: true, maxlength: 10000 },
+    images: {type: [String],default: [],validate: {validator: (images) => images.length <= 3,message: 'Un problème ne peut pas contenir plus de 3 images',},},    
     categorie: { type: ObjectId, ref: 'Category', default: null },
     tags: { type: [String], default: [] },
     systeme: { type: String, trim: true, maxlength: 100, default: '' },

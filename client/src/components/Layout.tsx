@@ -1,36 +1,40 @@
 /** Barre latérale + contenu, comme dans les maquettes (Partie 1). Ajoutez vos liens dans NAV. */
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { Icon, type IconName } from './Icon'
 import { Avatar, Logo, RoleBadge } from './ui'
 import type { Role } from '../types'
 
-const NAV: { to: string; label: string; icon: IconName; roles?: Role[] }[] = [
+const NAV: { to: string; label: string; icon: IconName; membre?: boolean; roles?: Role[] }[] = [
   { to: '/problemes', label: 'Fil des problèmes', icon: 'list' },
-  { to: '/problemes/nouveau', label: 'Publier un problème', icon: 'plus' },
+  { to: '/problemes/nouveau', label: 'Publier un problème', icon: 'plus', membre: true },
   { to: '/recherche', label: 'Recherche', icon: 'search' },
-  { to: '/mes-demandes', label: 'Mes demandes', icon: 'inbox' },
-  { to: '/profil', label: 'Mon profil', icon: 'user' },
+  { to: '/mes-demandes', label: 'Mes demandes', icon: 'inbox', membre: true },
+  { to: '/profil', label: 'Mon profil', icon: 'user', membre: true },
   { to: '/admin', label: 'Administration', icon: 'shield', roles: ['Admin'] },
+  { to: '/admin/categories', label: 'Catégories', icon: 'folder', roles: ['Admin'] },
 ]
 
 export default function Layout() {
-  const { user, logout } = useAuth()
+  const { user, loading, logout } = useAuth()
   const [open, setOpen] = useState(false)
-  if (!user) return null
+  if (loading) return <div className="grid min-h-screen place-items-center text-muted">Chargement…</div>
+
+  // Sans compte, on peut seulement consulter et rechercher
+  const liens = NAV.filter((n) => (n.roles ? user && n.roles.includes(user.role) : user || !n.membre))
 
   const sidebar = (
     <aside className="flex h-full flex-col gap-1.5 bg-ink px-4 py-5 text-[#C9CCE0]">
       <div className="mx-1.5 mb-6"><Logo dark /></div>
       <p className="mx-2.5 mb-1.5 text-[10.5px] font-semibold tracking-[1.4px] text-[#6E7493] uppercase">Communauté</p>
-      {NAV.filter((n) => !n.roles || n.roles.includes(user.role)).map((n) => (
+      {liens.map((n) => (
         <NavLink key={n.to} to={n.to} end onClick={() => setOpen(false)}
           className={({ isActive }) => `flex items-center gap-3 rounded-[10px] px-3 py-2.5 font-medium transition ${isActive ? 'bg-ink-3 text-white [&_svg]:text-lime' : 'text-[#B9BDD6] hover:bg-ink-2 hover:text-white'}`}>
           <Icon name={n.icon} />{n.label}
         </NavLink>
       ))}
-      <div className="mt-auto flex items-center gap-2.5 rounded-xl bg-ink-2 p-3">
+      {user ? <div className="mt-auto flex items-center gap-2.5 rounded-xl bg-ink-2 p-3">
         <Avatar user={user} />
         <div className="min-w-0 flex-1">
           <b className="block truncate text-[13px] text-white">{user.prenom} {user.nom}</b>
@@ -39,7 +43,7 @@ export default function Layout() {
         <button onClick={logout} title="Se déconnecter" aria-label="Se déconnecter" className="rounded-lg p-1.5 text-[#8D93AF] hover:bg-ink-3 hover:text-white">
           <Icon name="logout" />
         </button>
-      </div>
+      </div> : <Link to="/connexion" className="btn btn-lime mt-auto">Se connecter</Link>}
     </aside>
   )
 
