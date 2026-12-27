@@ -34,22 +34,22 @@ Erreurs : `{ "message": "…", "details": { "champ": "…" } }` avec le code HTT
 | PATCH | `/categories/:id` | Admin | `{ libelle?, description? }` · 409 si le libellé existe |
 | DELETE | `/categories/:id` | Admin | 409 si des problèmes l'utilisent |
 
-## Partie 3 — à coder
+## Partie 3 — fait
 
 | Méthode | Route | Accès | Notes |
 |---|---|---|---|
 | GET | `/problemes/:id/reponses` | public | acceptée en premier |
-| POST | `/problemes/:id/reponses` | Helper, Admin | `{ contenu }` → problème EN_COURS |
-| PATCH | `/reponses/:id` | auteur de la réponse | |
-| POST | `/reponses/:id/accepter` | auteur du problème | problème RESOLU |
-| POST | `/problemes/:id/cloturer` | auteur du problème | |
+| POST | `/problemes/:id/reponses` | Helper, Admin | `{ contenu }` → 201 `{ reponse, probleme }`, problème EN_COURS · 409 si le problème est résolu |
+| PATCH | `/reponses/:id` | auteur de la réponse | `{ contenu }` → `{ reponse }` |
+| POST | `/reponses/:id/accepter` | auteur du problème | `{ reponse, probleme }`, problème RESOLU ; une seule réponse acceptée à la fois |
+| POST | `/problemes/:id/cloturer` | auteur du problème | `{ probleme }`, problème RESOLU · 409 s'il l'est déjà |
 | GET | `/commentaires?cible=Probleme\|Reponse&cibleId=` | public | |
 | POST | `/commentaires` | membre | `{ cible, cibleId, contenu }` |
 | DELETE | `/commentaires/:id` | auteur ou Admin | |
-| GET | `/admin/stats` | Admin | |
-| GET | `/admin/utilisateurs?q=&statut=` | Admin | |
-| PATCH | `/admin/utilisateurs/:id` | Admin | `{ statut?, role? }` |
-| DELETE | `/admin/problemes/:id`, `/admin/reponses/:id` | Admin | modération |
+| GET | `/admin/stats` | Admin | `{ stats: { utilisateurs, helpers, suspendus, problemes, resolus, reponses, commentaires } }` |
+| GET | `/admin/utilisateurs?q=&statut=` | Admin | `{ utilisateurs, total }`, 100 comptes au maximum |
+| PATCH | `/admin/utilisateurs/:id` | Admin | `{ statut?, role? }` · 400 sur son propre compte |
+| DELETE | `/admin/problemes/:id`, `/admin/reponses/:id` | Admin | supprime aussi les réponses et commentaires liés |
 
 Exemple dans une route (Partie 2) :
 

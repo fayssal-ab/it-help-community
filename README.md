@@ -37,9 +37,9 @@ Mini-projet NoSQL — EMSI, 4IIR, Groupe 22 — encadré par Pr. Aniss Moumen (2
 |---|---|---|---|
 | **1. Socle, authentification et profil** | ABAIBAT Fayssal | BF01, BF02, BNF01 | ✅ fait |
 | **2. Problèmes, catégories et recherche** | EL HARRAK Ilyass | BF03, BF04, BF07 | à faire |
-| **3. Réponses, commentaires, clôture et administration** | RABI Aymane | BF05, BF06, BF08, BF09 | à faire |
+| **3. Réponses, commentaires, clôture et administration** | RABI Aymane | BF05, BF06, BF08, BF09 | ✅ fait |
 
-La liste détaillée des tâches est dans [TACHES.md](TACHES.md), et le contrat de l'API dans [docs/API.md](docs/API.md). Les cinq collections MongoDB sont déjà créées dans `server/src/models/`. Les routes et les pages des parties 2 et 3 existent déjà : elles répondent « à faire » (HTTP 501 / page « À coder ») et il suffit de les remplacer.
+La liste détaillée des tâches est dans [TACHES.md](TACHES.md), et le contrat de l'API dans [docs/API.md](docs/API.md). Les cinq collections MongoDB sont déjà créées dans `server/src/models/`.
 
 ## Lancer le projet
 
@@ -87,14 +87,14 @@ server/src/
   routes/auth.js         /api/auth          (Partie 1)
   routes/users.js        /api/utilisateurs  (Partie 1)
   routes/problemes.js  categories.js        (Partie 2 — à coder)
-  routes/reponses.js  commentaires.js  admin.js   (Partie 3 — à coder)
+  routes/reponses.js  commentaires.js  admin.js   (Partie 3)
   utils/httpError.js     badRequest(), notFound(), forbidden()…
 server/tests/            tests node:test + supertest
 client/src/
   api/client.ts          api.get / api.post / api.patch / api.del (ajoute le jeton)
   auth/                  AuthContext (useAuth), RequireAuth, RequireRole
   components/            Layout (menu latéral), ui (Avatar, Field, Alert…), Icon
-  pages/                 Accueil, Connexion, Inscription, Profil  (+ AFaire pour vos pages)
+  pages/                 Accueil, Connexion, Inscription, Profil, problemes/, admin/
 ```
 
 ## Règles de travail en équipe
