@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { cheminProbleme } from '../../api/problemes'
+import type { SuiviProbleme } from '../../api/reponses'
 import { useAuth } from '../../auth/AuthContext'
 import { Chargement, Erreur } from '../../components/commun/etats'
 import Galerie from '../../components/problemes/Galerie'
@@ -9,6 +11,9 @@ import InfosProbleme from '../../components/problemes/InfosProbleme'
 import Tags from '../../components/problemes/Tags'
 import { peutGerer } from '../../utils/problemes'
 import SupprimerProbleme from '../../components/problemes/SupprimerProbleme'
+import Commentaires from '../../components/reponses/Commentaires'
+import Reponses from '../../components/reponses/Reponses'
+import SuiviDemande from '../../components/reponses/SuiviDemande'
 import { Alert } from '../../components/ui'
 import { useApi } from '../../hooks/useApi'
 import { useFlash } from '../../hooks/useFlash'
@@ -29,9 +34,12 @@ export default function DetailProbleme() {
   )
 }
 
-function Detail({ probleme: p }: { probleme: Probleme }) {
+function Detail({ probleme }: { probleme: Probleme }) {
   const { user } = useAuth()
   const navigate = useNavigate()
+  // Partie 3 : le statut et le nombre de réponses changent sur place (relire le problème compterait une vue de plus)
+  const [p, setP] = useState(probleme)
+  const suivre = ({ statut, nbReponses }: SuiviProbleme) => setP((avant) => ({ ...avant, statut, nbReponses }))
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_280px]">
       <div className="min-w-0 space-y-6">
@@ -49,10 +57,14 @@ function Detail({ probleme: p }: { probleme: Probleme }) {
               <SupprimerProbleme probleme={p} onDeleted={() => navigate('/problemes', { replace: true, state: { flash: 'Problème supprimé' } })} />
             </div>
           )}
+          <div className="border-t border-line pt-5"><Commentaires cible="Probleme" cibleId={p._id} /></div>
         </article>
-        {/* Partie 3 (Aymane) : réponses et commentaires à placer ici */}
+        <Reponses probleme={p} onSuivi={suivre} />
       </div>
-      <InfosProbleme probleme={p} />
+      <div className="space-y-6">
+        <SuiviDemande probleme={p} onSuivi={suivre} />
+        <InfosProbleme probleme={p} />
+      </div>
     </div>
   )
 }

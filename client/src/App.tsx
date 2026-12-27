@@ -13,7 +13,7 @@ import PublierProbleme from './pages/problemes/PublierProbleme'
 import ModifierProbleme from './pages/problemes/ModifierProbleme'
 import MesDemandes from './pages/problemes/MesDemandes'
 import Categories from './pages/categories/Categories'
-import AFaire from './pages/AFaire'
+import Administration from './pages/admin/Administration'
 import NotFound from './pages/NotFound'
 
 export default function App() {
@@ -42,7 +42,7 @@ export default function App() {
               <Route path="/mes-demandes" element={<MesDemandes />} />
               <Route element={<RequireRole roles={['Admin']} />}>
                 {/* Partie 3 */}
-                <Route path="/admin" element={<AFaire titre="Administration" partie={3} besoins="BF09" maquette="10_admin" />} />
+                <Route path="/admin" element={<Administration />} />
                 {/* Partie 2 */}
                 <Route path="/admin/categories" element={<Categories />} />
               </Route>

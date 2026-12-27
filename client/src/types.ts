@@ -46,6 +46,38 @@ export interface Probleme {
   updatedAt: string
 }
 
+export interface Reponse {
+  _id: string
+  probleme: string
+  auteur: AuteurProbleme | null
+  contenu: string
+  estAcceptee: boolean
+  votes: number
+  createdAt: string
+  updatedAt: string
+}
+
+export type CibleCommentaire = 'Probleme' | 'Reponse'
+
+export interface Commentaire {
+  _id: string
+  cible: CibleCommentaire
+  cibleId: string
+  auteur: AuteurProbleme | null
+  contenu: string
+  createdAt: string
+}
+
+export interface StatsAdmin {
+  utilisateurs: number
+  helpers: number
+  suspendus: number
+  problemes: number
+  resolus: number
+  reponses: number
+  commentaires: number
+}
+
 export interface Pagination {
   page: number
   limit: number

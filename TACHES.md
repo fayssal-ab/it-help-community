@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | **ABAIBAT Fayssal** | 1. Socle, authentification et profil | `main` | BF01, BF02, BNF01 | ✅ terminé |
 | **EL HARRAK Ilyass** | 2. Problèmes, catégories et recherche | `partie-2/problemes` | BF03, BF04, BF07 | à faire |
-| **RABI Aymane** | 3. Réponses, commentaires, clôture et administration | `partie-3/reponses` | BF05, BF06, BF08, BF09 | à faire |
+| **RABI Aymane** | 3. Réponses, commentaires, clôture et administration | `partie-3/reponses` | BF05, BF06, BF08, BF09 | ✅ terminé |
 
 Le contrat de chaque route (URL, accès, corps, réponse) est dans [docs/API.md](docs/API.md). Les maquettes sont dans le rapport (`CR_Maquettes`).
 
@@ -92,24 +92,24 @@ Fichiers : `server/src/routes/reponses.js`, `server/src/routes/commentaires.js`,
 
 - [x] **Modèle `Answer`** (collection `answers`) : `probleme` (ObjectId → Problem, obligatoire), `auteur` (ObjectId → User, obligatoire), `contenu` (obligatoire), `estAcceptee` (Boolean, défaut false), `votes` (Number), `timestamps: true`
 - [x] **Modèle `Comment`** (collection `comments`) : `cible` (`Probleme | Reponse`), `cibleId` (ObjectId → Problem ou Answer selon `cible`), `auteur` (ObjectId → User), `contenu` (obligatoire), `timestamps: true`
-- [ ] `POST /api/problemes/:id/reponses` (BF05) : Helper ou Admin (déjà protégé par `requireRole`) ; le problème passe `EN_COURS` ; `nbReponses` + 1 sur le problème et sur le Helper (`User.nbreReponses`)
-- [ ] `GET /api/problemes/:id/reponses` : la réponse acceptée en premier, puis les plus récentes
-- [ ] `PATCH /api/reponses/:id` : seulement l'auteur de la réponse
-- [ ] `POST /api/reponses/:id/accepter` (BF08) : seulement l'auteur du problème ; `estAcceptee = true` ; problème `RESOLU`
-- [ ] `POST /api/problemes/:id/cloturer` (BF08) : seulement l'auteur du problème
-- [ ] Commentaires (BF06) : `GET /api/commentaires?cible=Probleme&cibleId=…`, `POST /api/commentaires` (membre), `DELETE /api/commentaires/:id` (auteur ou Admin)
-- [ ] Administration (BF09), déjà réservée à l'Admin : `GET /api/admin/stats`, `GET /api/admin/utilisateurs?q=&statut=`, `PATCH /api/admin/utilisateurs/:id` (`statut: 'SUSPENDU' | 'ACTIF'`), `DELETE /api/admin/problemes/:id`, `DELETE /api/admin/reponses/:id`
-- [ ] Tests dans `server/tests/reponses.test.js` et `admin.test.js` : un User ne peut pas répondre (403), accepter une réponse rend le problème RESOLU, un Admin suspend un compte et ce compte ne peut plus se connecter
+- [x] `POST /api/problemes/:id/reponses` (BF05) : Helper ou Admin (déjà protégé par `requireRole`) ; le problème passe `EN_COURS` ; `nbReponses` + 1 sur le problème et sur le Helper (`User.nbreReponses`)
+- [x] `GET /api/problemes/:id/reponses` : la réponse acceptée en premier, puis les plus récentes
+- [x] `PATCH /api/reponses/:id` : seulement l'auteur de la réponse
+- [x] `POST /api/reponses/:id/accepter` (BF08) : seulement l'auteur du problème ; `estAcceptee = true` ; problème `RESOLU`
+- [x] `POST /api/problemes/:id/cloturer` (BF08) : seulement l'auteur du problème
+- [x] Commentaires (BF06) : `GET /api/commentaires?cible=Probleme&cibleId=…`, `POST /api/commentaires` (membre), `DELETE /api/commentaires/:id` (auteur ou Admin)
+- [x] Administration (BF09), déjà réservée à l'Admin : `GET /api/admin/stats`, `GET /api/admin/utilisateurs?q=&statut=`, `PATCH /api/admin/utilisateurs/:id` (`statut: 'SUSPENDU' | 'ACTIF'`), `DELETE /api/admin/problemes/:id`, `DELETE /api/admin/reponses/:id`
+- [x] Tests dans `server/tests/reponses.test.js` et `admin.test.js` : un User ne peut pas répondre (403), accepter une réponse rend le problème RESOLU, un Admin suspend un compte et ce compte ne peut plus se connecter
 
 ### Frontend
 
 Fichiers : nouvelles pages dans `client/src/pages/`, puis remplacer les `<AFaire …>` correspondants dans `client/src/App.tsx`.
 
-- [ ] Types `Reponse` et `Commentaire` dans `client/src/types.ts`
-- [ ] **Détail d'un problème** (`/problemes/:id`) : le problème, les réponses (l'acceptée en avant avec un badge), les commentaires sous le problème et sous chaque réponse
-- [ ] Formulaire de réponse visible seulement pour les Helpers et l'Admin ; formulaire de commentaire pour tous les membres
-- [ ] Bouton **Accepter cette réponse** et **Clôturer** pour l'auteur du problème ; panneau de droite avec le statut
-- [ ] **Administration** (`/admin`) : chiffres clés, tableau des comptes avec recherche et bouton Suspendre / Réactiver, suppression d'une publication
+- [x] Types `Reponse` et `Commentaire` dans `client/src/types.ts`
+- [x] **Détail d'un problème** (`/problemes/:id`) : le problème, les réponses (l'acceptée en avant avec un badge), les commentaires sous le problème et sous chaque réponse
+- [x] Formulaire de réponse visible seulement pour les Helpers et l'Admin ; formulaire de commentaire pour tous les membres
+- [x] Bouton **Accepter cette réponse** et **Clôturer** pour l'auteur du problème ; panneau de droite avec le statut
+- [x] **Administration** (`/admin`) : chiffres clés, tableau des comptes avec recherche et bouton Suspendre / Réactiver, suppression d'une publication
 
 **Terminé quand** : un Helper répond à un problème, l'auteur accepte la réponse, le problème passe Résolu ; l'admin peut suspendre un compte.
 

@@ -49,11 +49,3 @@ describe('BF02 — profil', () => {
     assert.equal((await request(app).get('/api/utilisateurs/pas-un-id').set(b.auth)).status, 400);
   });
 });
-
-describe('Routes de la partie 3', () => {
-  it('répondent 501 « à faire » tant qu’elles ne sont pas codées', async () => {
-    const res = await request(app).get('/api/problemes/000000000000000000000000/reponses');
-    assert.equal(res.status, 501);
-    assert.match(res.body.message, /Partie 3/);
-  });
-});
