@@ -7,3 +7,5 @@ export { Category } from './Category.js';
 export { Problem } from './Problem.js';
 export { Answer } from './Answer.js';
 export { Comment } from './Comment.js';
+export { Reaction } from './Reaction.js';
+export { Salon, SalonMessage } from './Salon.js';

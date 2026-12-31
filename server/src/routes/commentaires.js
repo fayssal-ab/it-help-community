@@ -13,7 +13,7 @@ import { badRequest, forbidden, notFound } from '../utils/httpError.js';
 import { requireFields } from '../utils/validate.js';
 
 const router = Router();
-const AUTEUR = ['auteur', 'prenom nom role'];
+const AUTEUR = ['auteur', 'prenom nom role avatar'];
 
 function lireCible({ cible, cibleId }) {
   if (!CIBLES.includes(cible)) throw badRequest(`Cible invalide : ${CIBLES.join(' ou ')}`);
