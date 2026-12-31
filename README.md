@@ -15,8 +15,9 @@ Mini-projet NoSQL — EMSI, 4IIR, Groupe 22 — encadré par Pr. Aniss Moumen (2
 - **Publications** de quatre natures (problème, discussion, article, projet), avec code coloré, captures et fichiers joints.
 - **Échanges** : réponses des Helpers, solution retenue par l'auteur, commentaires, réactions, signets.
 - **Salons d'aide** : un espace temporaire attaché à une question, où les membres discutent en direct, partagent du code et rédigent ensemble la solution.
+- **Notifications** : réponses, commentaires, réactions, solutions retenues et salons, avec le nombre de non lues.
 - **Recherche globale** (`Ctrl K`) dans les publications, les solutions, les technologies et les membres.
-- **Profils** avec photo, spécialités, présence et historique des contributions.
+- **Profils** avec couverture, photo, spécialités, présence et historique des contributions.
 - **Administration** : comptes, modération, catégories.
 - Thème clair ou sombre, mobile, navigation au clavier.
 
@@ -39,7 +40,7 @@ Mini-projet NoSQL — EMSI, 4IIR, Groupe 22 — encadré par Pr. Aniss Moumen (2
                        │  Mongoose
 ┌──────────────────────┴───────────────────────┐
 │  MongoDB   base « ithelp »                   │  users · problems · answers · comments · categories
-│                                              │  reactions · salons · salonmessages
+│                                              │  reactions · salons · salonmessages · notifications
 └──────────────────────────────────────────────┘
 ```
 

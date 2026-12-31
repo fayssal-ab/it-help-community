@@ -44,7 +44,16 @@ Tout est fictif. Les Helpers ont le mot de passe `Helper1234`, les membres `User
 
 ## Se repérer
 
-| Élément | Ce qu'il contient |
+La barre du haut suit partout : recherche à gauche, onglets au centre, vos boutons à droite.
+
+| Barre du haut | Ce qu'on y trouve |
+|---|---|
+| **Rechercher** | questions, solutions, technologies et membres, avec vos dernières recherches |
+| **+** | publier une question, une discussion, un article ou un projet |
+| **Cloche** | réponses, commentaires, réactions, solutions retenues et salons qui vous concernent |
+| **Votre avatar** | profil, publications, signets, thème clair ou sombre, raccourcis clavier, administration, déconnexion |
+
+| Navigation à gauche | Ce qu'elle contient |
 |---|---|
 | **Accueil** | « Pour vous » : vos technologies et vos communautés. « Récents » : tout, dans l'ordre |
 | **Salons d'aide** | les questions travaillées à plusieurs en ce moment |
@@ -52,15 +61,16 @@ Tout est fictif. Les Helpers ont le mot de passe `Helper1234`, les membres `User
 | **Technologies** | l'index de ce qui est déjà documenté, avec un bouton « Suivre » |
 | **Sans réponse** | les questions qui attendent, la plus ancienne en premier |
 | **Signets** | ce que vous avez gardé de côté, visible de vous seul |
-| Colonne de droite | les salons ouverts, les discussions, les membres en ligne ; sur une question, son historique et les sujets proches |
 
-`Ctrl K` ouvre la recherche depuis n'importe quelle page. Le thème clair ou sombre se choisit en bas de la navigation.
+Sur mobile, les pages principales sont dans la barre du bas et le reste dans le menu en haut à gauche.
+
+`Ctrl K` ouvre la recherche, `P` publie et `?` affiche tous les raccourcis.
 
 Sans compte, on peut tout lire sauf les profils et l'intérieur des salons.
 
 ## Poser une question
 
-1. Cliquez sur **Publier** et gardez « Problème ».
+1. Cliquez sur **Question**, sous le champ en haut du fil.
 2. Décrivez ce que vous faisiez, le message exact et ce que vous avez déjà essayé.
 3. Ajoutez la technologie en tag : les membres qui la suivent verront la question dans leur fil.
 4. Joignez jusqu'à trois captures et trois fichiers. Retirez d'abord les mots de passe des journaux.
@@ -116,7 +126,7 @@ Préparez deux navigateurs, ou une fenêtre normale et une fenêtre privée : **
 | 3:15 | Mehdi | « Publier comme réponse » : le salon se ferme chez les deux |
 | 3:45 | Khadija | « Retenir comme solution » : la question est résolue |
 | 4:15 | question « PostgreSQL refuse les connexions » | un salon terminé, resté lisible, et sa réponse signée à plusieurs |
-| 4:40 | thème sombre, puis Admin | l'administration |
+| 4:40 | la cloche, puis le thème sombre dans le menu de l'avatar | les notifications reçues pendant la démonstration |
 
 Le salon Nginx ne se publie qu'une fois. Pour répéter la démonstration, ouvrez un salon sur une autre question, ou repartez d'une base neuve.
 
