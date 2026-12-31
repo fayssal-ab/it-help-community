@@ -1,6 +1,6 @@
 import { api } from './client'
 import type { SuiviProbleme } from './reponses'
-import type { StatutCompte, Utilisateur } from '../types'
+import type { Role, StatutCompte, Utilisateur } from '../types'
 
 export const CHEMIN_STATS = '/admin/stats'
 
@@ -16,3 +16,4 @@ export const changerStatut = (id: string, statut: StatutCompte) => api.patch<{ u
 export const modererProbleme = (id: string) => api.del<{ message: string }>(`/admin/problemes/${id}`)
 /** `probleme` : son statut et son nombre de réponses après la suppression. */
 export const modererReponse = (id: string) => api.del<{ message: string; probleme: SuiviProbleme | null }>(`/admin/reponses/${id}`)
+export const changerRole = (id: string, role: Role) => api.patch<{ user: Utilisateur }>(`/admin/utilisateurs/${id}`, { role })

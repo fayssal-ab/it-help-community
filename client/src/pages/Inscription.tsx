@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError } from '../api/client'
 import AuthShell from '../components/AuthShell'
+import MotDePasse from '../components/MotDePasse'
 import { Alert, Field, PasswordMeter } from '../components/ui'
 import type { Role } from '../types'
 
@@ -67,25 +68,22 @@ export default function Inscription() {
         <Field label="Adresse e-mail" error={errors.email}>
           <input className="input" type="email" autoComplete="email" value={form.email} onChange={set('email')} placeholder="vous@exemple.com" aria-invalid={Boolean(errors.email)} />
         </Field>
-        <Field label="Mot de passe" error={errors.password}>
-          <input className="input" type="password" autoComplete="new-password" value={form.password} onChange={set('password')} aria-invalid={Boolean(errors.password)} />
+        <MotDePasse label="Mot de passe" error={errors.password} autoComplete="new-password" value={form.password} onChange={set('password')} aria-invalid={Boolean(errors.password)}>
           <PasswordMeter password={form.password} />
-        </Field>
-        <Field label="Confirmer le mot de passe" error={errors.confirm}>
-          <input className="input" type="password" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} aria-invalid={Boolean(errors.confirm)} />
-        </Field>
+        </MotDePasse>
+        <MotDePasse label="Confirmer le mot de passe" error={errors.confirm} autoComplete="new-password" value={form.confirm} onChange={set('confirm')} aria-invalid={Boolean(errors.confirm)} />
         <fieldset>
           <legend className="label mb-1.5">Je veux surtout</legend>
           <div className="space-y-2">
             {ROLES.map((r) => (
-              <label key={r.value} className="flex cursor-pointer items-start gap-2.5 rounded-md border border-line px-3 py-2.5 hover:border-line-2 has-checked:border-accent-plein has-checked:bg-accent-fond">
+              <label key={r.value} className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line px-3 py-2.5 hover:border-line-2 has-checked:border-accent-plein has-checked:bg-accent-fond">
                 <input type="radio" name="role" value={r.value} checked={form.role === r.value} onChange={set('role')} className="mt-1 size-3.5 accent-accent-plein" />
-                <span><span className="block font-medium">{r.title}</span><span className="block text-[13px] text-ink-2">{r.text}</span></span>
+                <span><span className="block font-medium">{r.title}</span><span className="block text-meta text-ink-2">{r.text}</span></span>
               </label>
             ))}
           </div>
         </fieldset>
-        <button className="btn btn-plein w-full" disabled={busy}>{busy ? 'Création…' : 'Créer mon compte'}</button>
+        <button className="btn btn-plein min-h-11 w-full text-corps" disabled={busy}>{busy ? 'Création…' : 'Créer mon compte'}</button>
       </form>
     </AuthShell>
   )

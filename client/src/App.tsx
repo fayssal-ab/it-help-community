@@ -21,6 +21,7 @@ import Salons from './pages/salons/Salons'
 import Salon from './pages/salons/Salon'
 import Membre from './pages/membres/Membre'
 import Administration from './pages/admin/Administration'
+import Notifications from './pages/notifications/Notifications'
 import NotFound from './pages/NotFound'
 
 export default function App() {
@@ -52,6 +53,7 @@ export default function App() {
               <Route path="/profil" element={<Profil />} />
               <Route path="/membres/:id" element={<Membre />} />
               <Route path="/salons/:id" element={<Salon />} />
+              <Route path="/notifications" element={<Notifications />} />
               <Route path="/signets" element={<Signets />} />
               {/* Partie 2 — membres */}
               <Route path="/problemes/nouveau" element={<PublierProbleme />} />

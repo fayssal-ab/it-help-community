@@ -30,7 +30,7 @@ export default function OuvrirSalon({ probleme: p }: { probleme: Probleme }) {
   }
 
   return (
-    <section aria-label="Salon d'aide" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-line bg-surface px-4 py-3">
+    <section aria-label="Salon d'aide" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-accent-fond px-4 py-3 max-md:[&>.btn]:w-full">
       <Icon name="salon" className="size-5 text-accent" />
       <div className="min-w-0 flex-1 basis-56">
         <p className="text-sm font-medium">{p.salon ? `Salon d'aide ouvert, ${compter(p.salon.participants, 'participant')}` : 'Avancer à plusieurs'}</p>

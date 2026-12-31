@@ -5,6 +5,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { Chargement, Erreur, Vide } from '../../components/commun/etats'
 import PaginationListe from '../../components/commun/PaginationListe'
 import { MembresEnLigne, ProblemeDuJour, SalonsOuverts } from '../../components/Contexte'
+import { Icon } from '../../components/Icon'
 import Page from '../../components/Page'
 import Tags from '../../components/problemes/Tags'
 import { Avatar, EnTetePage, Membre } from '../../components/ui'
@@ -29,22 +30,29 @@ export default function SansReponse() {
       <EnTetePage titre="Sans réponse">Le plus ancien en premier. Même une question de précision en commentaire aide à avancer.</EnTetePage>
       {loading ? <Chargement />
         : error || !data ? <Erreur message={error ?? 'Réponse du serveur illisible'} onRetry={reload} />
-        : data.problemes.length === 0 ? <Vide titre="Aucune question en attente">Chaque problème publié a reçu au moins une réponse.</Vide>
+        : data.problemes.length === 0 ? <Vide titre="Aucune question en attente" illustration="reponses">Chaque problème publié a reçu au moins une réponse.</Vide>
         : (
           <>
-            <ol>
+            <ol className="space-y-4 max-md:space-y-2">
               {data.problemes.map((p) => (
-                <li key={p._id} className="flex gap-3 border-b border-line px-4 py-4">
-                  <Avatar user={typeof p.auteur === 'string' ? null : p.auteur} />
-                  <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-x-2 text-[13px]"><Membre auteur={p.auteur} className="text-sm" /><span className="font-medium text-attente">attend depuis {attente(p.createdAt)}</span>{p.urgent && <span className="font-semibold text-danger">Urgent</span>}</p>
-                    <h2 className="titre mt-0.5 text-[16px] leading-[1.4]"><Link to={`/problemes/${p._id}`} className="hover:text-accent">{p.titre}</Link></h2>
-                    <p className="mt-1 line-clamp-2 break-words text-ink-2">{extrait(p.description)}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      <Tags tags={p.tags} />
-                      {dansMesCordes(p) && <span className="ml-1 text-[13px] font-medium text-accent">Dans vos spécialités</span>}
-                      <Link to={`/problemes/${p._id}${helper ? '#repondre' : ''}`} aria-label={`${helper ? 'Répondre à' : 'Lire'} « ${p.titre} »`} className="btn btn-petit ml-auto">{helper ? 'Répondre' : 'Lire'}</Link>
+                <li key={p._id} className="carte p-4">
+                  <div className="flex items-start gap-3">
+                    <Avatar user={typeof p.auteur === 'string' ? null : p.auteur} />
+                    <div className="min-w-0 flex-1">
+                      <Membre auteur={p.auteur} className="max-w-full align-top text-corps leading-5" />
+                      {p.categorie && <p className="text-meta leading-5 text-muted">dans <Link to={`/communautes/${p.categorie._id}`} className="font-medium text-ink-2 hover:underline">{p.categorie.libelle}</Link></p>}
                     </div>
+                    <p className="flex flex-col items-end gap-0.5 text-meta">
+                      <span className="inline-flex items-center gap-1 font-medium text-attente"><Icon name="attente" className="size-4" /><span className="sr-only">Attend depuis </span>{attente(p.createdAt)}</span>
+                      {p.urgent && <span className="inline-flex items-center gap-1 font-semibold text-danger"><Icon name="urgent" className="size-4" />Urgent</span>}
+                    </p>
+                  </div>
+                  <h2 className="titre-carte mt-2.5"><Link to={`/problemes/${p._id}`} className="hover:underline">{p.titre}</Link></h2>
+                  <p className="mt-1 line-clamp-2 break-words text-ink-2">{extrait(p.description)}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    <Tags tags={p.tags} />
+                    {dansMesCordes(p) && <span className="ml-1 inline-flex items-center gap-1 text-meta font-medium text-accent"><Icon name="check" className="size-4" />Dans vos spécialités</span>}
+                    <Link to={`/problemes/${p._id}${helper ? '#repondre' : ''}`} aria-label={`${helper ? 'Répondre à' : 'Lire'} « ${p.titre} »`} className={`btn ml-auto ${helper ? 'btn-plein' : ''}`}>{helper ? 'Répondre' : 'Lire'}</Link>
                   </div>
                 </li>
               ))}

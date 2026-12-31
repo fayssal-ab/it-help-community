@@ -37,12 +37,12 @@ export default function Code({ code, langage = '', lignes, children }: Props) {
 
   return (
     <div className="overflow-hidden rounded-md border border-line bg-surface">
-      <div className="flex min-h-8 items-center gap-3 border-b border-line px-3 text-xs text-muted">
+      <div className="flex min-h-8 items-center gap-3 border-b border-line px-3 text-note text-muted">
         <span className="font-mono">{langage || 'texte'}</span>
-        <span className="ml-auto flex gap-3">{children}<button type="button" className="font-medium hover:text-accent" onClick={copier}>{copie ? 'Copié' : 'Copier'}</button></span>
+        <span className="ml-auto flex gap-3">{children}<button type="button" className="cible font-medium hover:text-accent" onClick={copier}>{copie ? 'Copié' : 'Copier'}</button></span>
       </div>
-      <pre tabIndex={0} aria-label={`Code ${langage}`} className="overflow-x-auto px-3 py-2.5 font-mono text-[12.5px] leading-[1.6]">{colorer(visible, langage.toLowerCase())}</pre>
-      {coupe && <p className="border-t border-line px-3 py-1.5 text-xs text-muted">{toutes.length - lignes} lignes de plus</p>}
+      <pre tabIndex={0} aria-label={`Code ${langage}`} className="overflow-x-auto px-3 py-2.5 font-mono text-code leading-[1.6]">{colorer(visible, langage.toLowerCase())}</pre>
+      {coupe && <p className="border-t border-line px-3 py-1.5 text-note text-muted">{toutes.length - lignes} lignes de plus</p>}
     </div>
   )
 }

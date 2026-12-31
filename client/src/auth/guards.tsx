@@ -7,7 +7,7 @@ export function RequireAuth() {
   const { user, loading } = useAuth()
   const location = useLocation()
   if (loading) return <div className="py-24 text-center text-muted">Chargement…</div>
-  if (!user) return <Navigate to="/connexion" replace state={{ from: location.pathname }} />
+  if (!user) return <Navigate to="/connexion" replace state={{ from: location.pathname + location.search }} />
   return <Outlet />
 }
 
@@ -15,7 +15,7 @@ export function RequireRole({ roles }: { roles: Role[] }) {
   const { user } = useAuth()
   if (!user || !roles.includes(user.role)) {
     return (
-      <div className="p-4">
+      <div className="carte m-4 p-6">
         <h1 className="titre-page">Accès refusé</h1>
         <p className="mt-2 text-ink-2">Cette page est réservée aux rôles : {roles.join(', ')}.</p>
       </div>
@@ -24,9 +24,10 @@ export function RequireRole({ roles }: { roles: Role[] }) {
   return <Outlet />
 }
 
-/** Pour /connexion et /inscription : un membre déjà connecté va directement à l'accueil. */
+/** Pour /connexion et /inscription : un membre déjà connecté va à la page demandée, sinon à l'accueil. */
 export function GuestOnly() {
   const { user, loading } = useAuth()
+  const from = (useLocation().state as { from?: string } | null)?.from ?? '/'
   if (loading) return null
-  return user ? <Navigate to="/" replace /> : <Outlet />
+  return user ? <Navigate to={from} replace /> : <Outlet />
 }

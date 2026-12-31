@@ -14,7 +14,7 @@ export default function ListeProblemes({ filtres, onPage, vide, aide }: Props) {
   if (error || !data) return <Erreur message={error ?? 'Réponse du serveur illisible'} onRetry={reload} />
 
   const { problemes, pagination } = data
-  if (pagination.total === 0) return <Vide titre={vide}>{aide}</Vide>
+  if (pagination.total === 0) return <Vide titre={vide} illustration={filtres.q || filtres.tag ? 'recherche' : 'fil'}>{aide}</Vide>
   if (problemes.length === 0) {
     return <Vide titre="Cette page n'existe pas"><button type="button" className="btn mt-2" onClick={() => onPage(1)}>Revenir à la première page</button></Vide>
   }

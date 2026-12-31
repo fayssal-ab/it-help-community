@@ -1,49 +1,22 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useRef } from 'react'
+import { Icon } from '../Icon'
+import { FORMATS_IMAGES, MAX } from './fichiers'
+import ZoneDepot from './ZoneDepot'
 
-const MAX_IMAGES = 3
-const MAX_OCTETS = 5 * 1024 * 1024
-const FORMATS = ['image/jpeg', 'image/png', 'image/webp']
+interface Props { images: File[]; refus: string[]; onAjouter: (fichiers: File[]) => void; onRetirer: (index: number) => void }
 
-export default function ChampImages({ images, onChange }: { images: File[]; onChange: (images: File[]) => void }) {
-  const [erreurs, setErreurs] = useState<string[]>([])
-
-  function choisir(e: ChangeEvent<HTMLInputElement>) {
-    const refus: string[] = []
-    const valides = [...(e.target.files ?? [])].filter((f) => {
-      if (!FORMATS.includes(f.type)) refus.push(`${f.name} : format invalide, utilisez JPG, PNG ou WEBP.`)
-      else if (f.size > MAX_OCTETS) refus.push(`${f.name} : l'image dépasse 5 Mo.`)
-      else return true
-      return false
-    })
-    const total = [...images, ...valides]
-    if (total.length > MAX_IMAGES) refus.push(`${MAX_IMAGES} images maximum : seules les premières ont été gardées.`)
-    onChange(total.slice(0, MAX_IMAGES))
-    setErreurs(refus)
-    e.target.value = '' // permet de choisir à nouveau le même fichier
-  }
-
+export default function ChampImages({ images, refus, onAjouter, onRetirer }: Props) {
   return (
-    <div className="champ">
-      <span className="label">Images ({images.length}/{MAX_IMAGES})</span>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {images.map((image, i) => (
-          <Apercu key={i} image={image} onRemove={() => { onChange(images.filter((_, j) => j !== i)); setErreurs([]) }} />
-        ))}
-        {images.length < MAX_IMAGES && (
-          <label className="relative grid h-28 cursor-pointer place-items-center rounded-md border border-dashed border-line-2 px-3 text-center text-sm text-ink-2 focus-within:outline-2 focus-within:outline-accent hover:bg-surface-2">
-            Ajouter des images
-            <input type="file" multiple accept={FORMATS.join(',')} className="sr-only" onChange={choisir} />
-          </label>
-        )}
-      </div>
-      {erreurs.length > 0
-        ? <ul role="alert" className="erreur">{erreurs.map((m, i) => <li key={i} className="break-words">{m}</li>)}</ul>
-        : <p className="hint">JPG, PNG ou WEBP, 5 Mo maximum par image.</p>}
+    <div role="group" aria-label="Images" className="space-y-2.5">
+      <span className="label">Images ({images.length}/{MAX})</span>
+      {images.length > 0 && <div className="grid grid-cols-3 gap-2">{images.map((image, i) => <Apercu key={`${image.name}-${image.lastModified}-${i}`} image={image} onRetirer={() => onRetirer(i)} />)}</div>}
+      {images.length < MAX && <ZoneDepot titre={<><span className="max-md:hidden">Déposez une capture ou choisissez une image</span><span className="md:hidden">Ajouter une photo ou une capture</span></>} aide={<>JPG, PNG ou WEBP, 5 Mo maximum.<span className="max-md:hidden"> Ctrl + V fonctionne aussi dans le texte.</span></>} accept={FORMATS_IMAGES.join(',')} dessin={<Photos />} onFichiers={onAjouter} />}
+      {refus.length > 0 && <ul role="alert" className="erreur">{refus.map((m, i) => <li key={i} className="break-words">{m}</li>)}</ul>}
     </div>
   )
 }
 
-function Apercu({ image, onRemove }: { image: File; onRemove: () => void }) {
+function Apercu({ image, onRetirer }: { image: File; onRetirer: () => void }) {
   const ref = useRef<HTMLImageElement>(null)
   useEffect(() => {
     const url = URL.createObjectURL(image)
@@ -51,11 +24,18 @@ function Apercu({ image, onRemove }: { image: File; onRemove: () => void }) {
     return () => URL.revokeObjectURL(url)
   }, [image])
   return (
-    <div className="relative h-28">
-      <img ref={ref} alt={`Aperçu de ${image.name}`} className="size-full rounded-md border border-line object-cover" />
-      <button type="button" onClick={onRemove} aria-label={`Retirer ${image.name}`} className="absolute right-1.5 bottom-1.5 rounded bg-black/75 px-2 py-0.5 text-[13px] text-white hover:bg-black">
-        Retirer
-      </button>
+    <div className="relative aspect-[4/3]">
+      <img ref={ref} alt={`Aperçu de ${image.name}`} className="size-full rounded-lg bg-surface-2 object-cover" />
+      <button type="button" onClick={onRetirer} aria-label={`Retirer ${image.name}`} title="Retirer" className="absolute top-1.5 right-1.5 grid size-8 place-items-center rounded-full bg-fond text-ink shadow-menu hover:bg-surface-2 max-md:size-11"><Icon name="x" className="size-4" /></button>
     </div>
   )
 }
+
+const Photos = () => (
+  <svg viewBox="0 0 48 44" className="h-11 w-12">
+    <rect x="13" y="3" width="31" height="25" rx="4" className="fill-p-violet" transform="rotate(8 28 15)" />
+    <rect x="3" y="12" width="35" height="28" rx="4" className="fill-p-bleu stroke-fond" strokeWidth="2.500" />
+    <circle cx="13" cy="21" r="3.500" className="fill-p-ambre" />
+    <path d="m7 36 8-8 5 4 8-9 7 8v3a2.500 2.500 0 0 1-2.500 2.500H8z" className="fill-fond" />
+  </svg>
+)

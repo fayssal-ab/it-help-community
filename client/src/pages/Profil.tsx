@@ -1,10 +1,11 @@
 /** BF02 — Consultation et modification du profil (maquette 09). */
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { api, ApiError } from '../api/client'
-import FicheMembre from '../components/membres/FicheMembre'
-import Registre from '../components/membres/Registre'
 import PhotoProfil from '../components/membres/PhotoProfil'
+import ProfilMembre from '../components/membres/ProfilMembre'
+import { Icon } from '../components/Icon'
 import { Alert, Field, PasswordMeter } from '../components/ui'
 import { useTitre } from '../hooks/useTitre'
 import type { Utilisateur } from '../types'
@@ -14,14 +15,13 @@ export default function Profil() {
   useTitre('Mon profil')
   if (!user) return null
   return (
-    <div className="min-h-dvh border-line lg:border-r">
-      <FicheMembre user={user}><p className="meta mt-2">{user.email}, visible de vous seul</p><PhotoProfil /></FicheMembre>
-      <Registre id={user.id} />
-      <div className="grid gap-x-12 gap-y-10 border-t border-line px-4 py-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <InfosForm user={user} onSaved={setUser} />
-        <PasswordForm />
-      </div>
-    </div>
+    <ProfilMembre user={user} action={<Link to="?onglet=modifier" className="btn"><Icon name="crayon" className="size-4" />Modifier le profil</Link>}
+      edition={
+        <div className="grid items-start gap-4 max-md:gap-2 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <InfosForm user={user} onSaved={setUser} />
+          <div className="space-y-4 max-md:space-y-2"><PhotoProfil /><PasswordForm /></div>
+        </div>
+      } />
   )
 }
 
@@ -51,7 +51,7 @@ function InfosForm({ user, onSaved }: { user: Utilisateur; onSaved: (u: Utilisat
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5">
+    <form onSubmit={submit} className="carte space-y-5 p-4 sm:p-5">
       <h2 className="titre-section">Modifier mes informations</h2>
       {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
       <div className="grid gap-5 sm:grid-cols-2">
@@ -93,7 +93,7 @@ function PasswordForm() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5 self-start">
+    <form onSubmit={submit} className="carte space-y-5 p-4 sm:p-5">
       <h2 className="titre-section">Changer de mot de passe</h2>
       {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
       <Field label="Mot de passe actuel">

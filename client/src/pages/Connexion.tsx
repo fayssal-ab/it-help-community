@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError } from '../api/client'
 import AuthShell from '../components/AuthShell'
+import MotDePasse from '../components/MotDePasse'
 import { Alert, Field } from '../components/ui'
 
 export default function Connexion() {
@@ -39,10 +40,8 @@ export default function Connexion() {
         <Field label="Adresse e-mail">
           <input className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="vous@exemple.com" aria-invalid={Boolean(error)} />
         </Field>
-        <Field label="Mot de passe">
-          <input className="input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" aria-invalid={Boolean(error)} />
-        </Field>
-        <button className="btn btn-plein w-full" disabled={busy || !email || !password}>{busy ? 'Connexion…' : 'Se connecter'}</button>
+        <MotDePasse label="Mot de passe" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={Boolean(error)} />
+        <button className="btn btn-plein min-h-11 w-full text-corps" disabled={busy || !email || !password}>{busy ? 'Connexion…' : 'Se connecter'}</button>
       </form>
     </AuthShell>
   )

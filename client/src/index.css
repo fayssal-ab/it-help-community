@@ -1,5 +1,6 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/onest";
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
 @import "@fontsource-variable/jetbrains-mono";
 
 /* Système graphique de IT Help Community (voir docs/DESIGN.md) : blanc et ardoise, un bleu, un mode graphite. */
@@ -7,24 +8,51 @@
 
 :root {
   color-scheme: light;
-  --fond: #ffffff; --surface: #f8fafc; --surface-2: #f1f5f9; --line: #e2e8f0; --line-2: #cbd5e1;
-  --ink: #0f172a; --ink-2: #475569; --muted: #64748b;
+  --page: #eef1f6; --fond: #ffffff; --surface: #f8fafc; --surface-2: #eaeef4; --line: #e2e8f0; --line-2: #cbd5e1;
+  --ink: #0f172a; --ink-2: #475569; --muted: #5a6a80;
   --accent: #1d4ed8; --accent-plein: #2563eb; --accent-fond: #eff6ff;
   --ok: #15803d; --ok-fond: #f0fdf4; --attente: #b45309; --danger: #b91c1c;
+  --p-bleu: #2563eb; --p-corail: #f0603f; --p-ambre: #f2a516; --p-menthe: #12a67c; --p-violet: #7a5af0; --p-nuit: #1e2b4a;
+  --ombre: 0 1px 2px rgb(15 23 42 / .1); --ombre-menu: 0 12px 32px rgb(15 23 42 / .18), 0 2px 6px rgb(15 23 42 / .08);
   --code-mot: #7c2d92; --code-texte: #0f766e; --code-note: #64748b;
 }
 [data-theme="sombre"] {
   color-scheme: dark;
-  --fond: #16181c; --surface: #1b1e23; --surface-2: #25292f; --line: #2d3239; --line-2: #444b55;
+  --page: #121417; --fond: #1b1e23; --surface: #21252b; --surface-2: #2a2f36; --line: #2f353d; --line-2: #444b55;
   --ink: #e8eaed; --ink-2: #b3b9c2; --muted: #8f96a1;
   --accent: #82aeff; --accent-plein: #2563eb; --accent-fond: #1d2a44;
   --ok: #5fcb8a; --ok-fond: #18281f; --attente: #e3a857; --danger: #f58a8a;
+  --p-bleu: #5b8cff; --p-corail: #ff7f61; --p-ambre: #ffbf47; --p-menthe: #35c99b; --p-violet: #9c84ff; --p-nuit: #c9d4ee;
+  --ombre: 0 1px 2px rgb(0 0 0 / .3); --ombre-menu: 0 12px 32px rgb(0 0 0 / .5), 0 0 0 1px var(--line);
   --code-mot: #cba6f0; --code-texte: #7fd1c2; --code-note: #8f96a1;
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-sans: "Onest Variable", system-ui, sans-serif;
+  --font-titre: "Bricolage Grotesque Variable", "Onest Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  /* Échelle : mini (pastilles), note, meta, sm, corps (texte courant), puis les titres */
+  --text-mini: 11px;
+  --text-note: 12px;
+  --text-note--line-height: 16px;
+  --text-code: 12.5px;
+  --text-meta: 13px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-corps: 15px;
+  --text-bloc: 17px;
+  --text-carte: 18px;
+  --text-tete: 26px;
+  --text-affiche: 34px;
+  --color-page: var(--page);
+  --color-p-bleu: var(--p-bleu);
+  --color-p-corail: var(--p-corail);
+  --color-p-ambre: var(--p-ambre);
+  --color-p-menthe: var(--p-menthe);
+  --color-p-violet: var(--p-violet);
+  --color-p-nuit: var(--p-nuit);
+  --shadow-carte: var(--ombre);
+  --shadow-menu: var(--ombre-menu);
   --color-fond: var(--fond);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -43,45 +71,103 @@
 }
 
 @layer base {
-  body { @apply bg-fond font-sans text-[14.5px] leading-[1.5] text-ink antialiased; }
+  html { overflow-y: scroll; scroll-padding-top: 4.5rem; }
+  body { @apply bg-page font-sans text-corps leading-[1.5] text-ink antialiased; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   code, pre, kbd, textarea { font-variant-ligatures: none; }
   button, select, summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
+  dialog::backdrop { background: rgb(8 12 22 / .5); }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after, ::backdrop { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  }
 }
 
-@utility titre { @apply font-semibold tracking-[-0.011em] break-words; }
+/* La taille optique est forcée : les encoches de la Bricolage se voient dès 17 px */
+@utility titre { @apply font-titre font-bold tracking-[-0.012em] break-words; font-variation-settings: "opsz" 28; text-wrap: pretty; }
 
 @layer components {
-  .titre-page { @apply titre text-xl leading-7; }
-  .titre-section { @apply titre text-[15px] leading-6; }
-  .meta { @apply text-[13px] text-muted; }
-  .lien { @apply text-accent hover:underline; }
-  .tag { @apply inline-block max-w-full truncate rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[12px] text-ink-2 hover:text-accent; }
+  /* Tout contenu est posé sur une carte ; la page derrière reste grise */
+  .carte { @apply rounded-xl bg-fond shadow-carte; }
+  .menu { @apply rounded-xl bg-fond p-2 shadow-menu; animation: apparition .14s ease-out; }
+  .menu-ligne { @apply flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left text-corps font-medium transition-colors hover:bg-surface-2; }
+  /* Bouton rond de la barre du haut */
+  .rond { @apply relative grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 text-ink transition-[background-color,color,scale] duration-150 hover:bg-line active:scale-95; }
+  .rond[aria-expanded="true"] { @apply bg-accent-fond text-accent; }
 
-  .btn { @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md border border-line-2 bg-fond px-3.5 text-sm font-medium whitespace-nowrap transition-colors hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-50; }
+  .titre-affiche { @apply titre text-affiche leading-[1.12] font-extrabold tracking-[-0.025em]; }
+  .titre-page { @apply titre text-tete leading-8 font-extrabold tracking-[-0.02em]; }
+  .titre-publication { @apply titre text-tete leading-[1.22] tracking-[-0.018em]; }
+  .titre-carte { @apply titre text-carte leading-[1.3]; }
+  .titre-section { @apply titre text-bloc leading-6; }
+  .meta { @apply text-meta text-muted; }
+  .lien { @apply text-accent hover:underline; }
+  .tag { @apply inline-block max-w-full truncate rounded-md bg-surface-2 px-2 py-0.5 font-mono text-note leading-5 text-ink-2 transition-colors; }
+  a.tag:hover, button.tag:hover { @apply bg-accent-fond text-accent; }
+
+  .btn { @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-line-2 bg-fond px-3.5 text-sm font-semibold whitespace-nowrap transition-[background-color,border-color,color,scale] duration-150 hover:bg-surface-2 active:scale-[.98] disabled:pointer-events-none disabled:opacity-50; }
   .btn-plein { @apply border-accent-plein bg-accent-plein text-white hover:border-[#1d4ed8] hover:bg-[#1d4ed8]; }
   .btn-danger { @apply border-[#b91c1c] bg-[#b91c1c] text-white hover:bg-[#991b1b]; }
-  .btn-petit { @apply min-h-7 px-2.5 text-[13px]; }
-  .action { @apply inline-flex min-h-7 items-center gap-1.5 text-[13px] font-medium text-ink-2 hover:text-accent disabled:opacity-50; }
+  .btn-petit { @apply min-h-8 px-3 text-meta; }
+  .action { @apply inline-flex min-h-7 items-center gap-1.5 text-meta font-medium text-ink-2 hover:text-accent disabled:opacity-50; }
   /* Barre d'actions d'une publication */
-  .geste { @apply inline-flex min-h-8 items-center gap-1.5 rounded-md px-2 text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-ink; }
+  .geste { @apply inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-meta font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink; }
   .geste[aria-pressed="true"], .geste[aria-expanded="true"] { @apply text-accent; }
 
-  .onglets { @apply flex overflow-x-auto border-b border-line px-2; scrollbar-width: none; }
-  .onglet { @apply -mb-px border-b-2 border-transparent px-3 py-2.5 text-sm font-medium whitespace-nowrap text-muted hover:text-ink; }
-  .onglet[aria-pressed="true"], .onglet[aria-current="page"], .onglet[aria-selected="true"] { @apply border-accent-plein text-ink; }
+  .onglets { @apply flex overflow-x-auto gap-1 border-b border-line px-2; scrollbar-width: none; }
+  .onglet { @apply relative my-1 inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold whitespace-nowrap text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink; }
+  .onglet::after { @apply absolute inset-x-2 -bottom-1 h-[3px] rounded-t-full bg-accent-plein opacity-0 transition-opacity; content: ""; }
+  .onglet[aria-pressed="true"], .onglet[aria-current="page"], .onglet[aria-selected="true"] { @apply text-accent; }
+  .onglet[aria-pressed="true"]::after, .onglet[aria-current="page"]::after, .onglet[aria-selected="true"]::after { @apply opacity-100; }
 
   .label { @apply mb-1.5 block text-sm font-medium; }
-  .input { @apply w-full rounded-md border border-line-2 bg-fond px-3 py-2 text-[14.5px] transition-colors placeholder:text-muted focus:border-accent-plein focus:outline-2 focus:-outline-offset-1 focus:outline-accent-plein disabled:opacity-60; }
+  .input { @apply w-full rounded-lg border border-line-2 bg-fond px-3 py-2 text-corps transition-colors hover:border-muted placeholder:text-muted focus:border-accent-plein focus:outline-2 focus:-outline-offset-1 focus:outline-accent-plein disabled:opacity-60; }
   .input[aria-invalid="true"] { @apply border-danger; }
   .champ { @apply block; }
-  .hint { @apply mt-1.5 block text-[13px] text-muted; }
-  .erreur { @apply mt-1.5 block text-[13px] font-medium text-danger; }
+  .hint { @apply mt-1.5 block text-meta text-muted; }
+  .erreur { @apply mt-1.5 block text-meta font-medium text-danger; }
 
   .texte > * + * { margin-top: .75em; }
   .texte p code { @apply rounded bg-surface-2 px-1 py-px font-mono text-[.88em] break-words; }
   .code-mot { color: var(--code-mot); }
   .code-texte { color: var(--code-texte); }
   .code-note { color: var(--code-note); }
+}
+
+@keyframes apparition { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes glisser { from { transform: translateX(-100%); } }
+
+@media (width < 48rem) {
+  .titre-page, .titre-publication { font-size: 23px; line-height: 1.24; }
+  .titre-affiche { font-size: 29px; }
+}
+/* Sous 16 px, iOS zoome sur la page dès qu'un champ prend le focus */
+@media (width < 48rem), (pointer: coarse) {
+  input, textarea, select { font-size: 16px !important; }
+}
+
+/* Téléphone : cartes bord à bord et commandes à la taille du doigt */
+@media (width < 48rem) {
+  .btn, .geste, .rond, .onglet, .action, .input:not(textarea) { min-height: 2.75rem; }
+  .rond, .geste { min-width: 2.75rem; }
+  .menu-ligne { min-height: 3.25rem; }
+}
+
+@layer components {
+  @media (width < 48rem) {
+    .carte { border-radius: 0; }
+    /* Petit texte cliquable : la zone sensible dépasse le mot */
+    .cible { position: relative; }
+    .cible::after { content: ""; position: absolute; inset: -.75rem -.375rem; }
+  }
+}
+
+/* La feuille qui monte du bas (components/commun/Feuille.tsx) */
+.feuille { transition: translate .22s cubic-bezier(.2, .8, .2, 1); }
+.feuille::backdrop { transition: opacity .22s ease-out; }
+.feuille[data-sort] { translate: 0 100%; }
+.feuille[data-sort]::backdrop { opacity: 0; }
+@starting-style {
+  .feuille { translate: 0 100%; }
+  .feuille::backdrop { opacity: 0; }
 }

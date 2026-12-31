@@ -1,21 +1,22 @@
-/** La colonne centrale et, sur grand écran, le contexte à droite. Sans `aside`, la page prend toute la largeur. */
+/** La colonne centrale (des cartes espacées) et, sur grand écran, le contexte à droite. `large` : sans limite de lecture. */
 import type { ReactNode } from 'react'
 
-export default function Page({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
-  if (!aside) return <div className="min-h-dvh min-w-0 border-line lg:border-r">{children}</div>
+export default function Page({ children, aside, large = false }: { children: ReactNode; aside?: ReactNode; large?: boolean }) {
+  const colonne = `mx-auto w-full min-w-0 space-y-4 max-md:space-y-2 max-md:[&>.rounded-lg]:mx-2 ${large ? 'max-w-[68rem]' : 'max-w-[43rem]'}`
+  if (!aside) return <div className="py-2 md:px-4 md:py-4"><div className={colonne}>{children}</div></div>
   return (
-    <div className="grid xl:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="min-h-dvh min-w-0 border-line md:border-r">{children}</div>
-      <aside aria-label="À côté" className="sticky top-0 hidden max-h-screen self-start overflow-y-auto px-5 py-5 xl:block">{aside}</aside>
+    <div className="grid gap-4 py-2 md:px-4 md:py-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className={colonne}>{children}</div>
+      <aside aria-label="À côté" className="sticky top-[4.5rem] hidden max-h-[calc(100dvh-4.5rem)] space-y-4 self-start overflow-y-auto pb-4 [scrollbar-width:none] xl:block">{aside}</aside>
     </div>
   )
 }
 
-/** Un bloc de la colonne de droite. */
+/** Une carte de la colonne de droite. */
 export function Bloc({ titre, action, children }: { titre: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className="border-b border-line py-4 first:pt-0 last:border-b-0">
-      <div className="mb-2 flex items-baseline justify-between gap-3"><h2 className="text-[13px] font-semibold">{titre}</h2>{action}</div>
+    <section className="carte p-4">
+      <div className="mb-3 flex items-baseline justify-between gap-3"><h2 className="titre-section">{titre}</h2>{action}</div>
       {children}
     </section>
   )

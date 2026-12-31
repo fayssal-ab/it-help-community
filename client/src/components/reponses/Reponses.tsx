@@ -6,8 +6,8 @@ import { useAuth } from '../../auth/AuthContext'
 import type { Probleme, Reponse } from '../../types'
 import { compter } from '../../utils/format'
 import { Vide } from '../commun/etats'
-import FormulaireTexte from '../commun/FormulaireTexte'
-import { Alert } from '../ui'
+import { Avatar } from '../ui'
+import EditeurReponse from './EditeurReponse'
 import ReponseCard from './ReponseCard'
 
 interface Props {
@@ -41,27 +41,30 @@ export default function Reponses({ probleme: p, reponses, onReponses, onSuivi }:
   )
 
   return (
-    <section id="reponses" aria-labelledby="titre-reponses" className="scroll-mt-16 md:scroll-mt-0">
-      <h2 id="titre-reponses" className="titre-section border-b border-line px-4 py-3">{reponses.length ? compter(reponses.length, 'réponse') : 'Réponses'}</h2>
-      {reponses.length === 0 && p.statut !== 'RESOLU' && <Vide titre="Pas encore de réponse">Ce problème figure dans <Link to="/sans-reponse" className="lien">Sans réponse</Link>, où les Helpers le verront.</Vide>}
+    <section id="reponses" aria-labelledby="titre-reponses" className="scroll-mt-20 space-y-4 max-md:space-y-2">
+      <h2 id="titre-reponses" className="titre-carte px-4 max-md:pt-2 md:px-1">{reponses.length ? compter(reponses.length, 'réponse') : 'Réponses'}</h2>
+      {reponses.length === 0 && p.statut !== 'RESOLU' && <Vide titre="Pas encore de réponse" illustration="reponses">Ce problème figure dans <Link to="/sans-reponse" className="lien">Sans réponse</Link>, où les Helpers le verront.</Vide>}
       {solution && carte(solution)}
       {autres.map(carte)}
-      <div className="p-4">
-        {p.statut === 'RESOLU' ? <p className="meta">Ce problème est résolu et ne reçoit plus de réponses.</p>
-          : peutRepondre ? (
-            <div id="repondre" className="scroll-mt-16 md:scroll-mt-0">
-              <FormulaireTexte label="Votre réponse" action="Publier la réponse" max={10000} lignes={6}
-                placeholder="La cause probable, les étapes, et comment vérifier que c'est réglé."
-                onSubmit={async (contenu) => {
-                  const { reponse, probleme } = await repondre(p._id, contenu)
-                  onReponses((l) => trier([reponse, ...l]))
-                  onSuivi(probleme)
-                }} />
-            </div>
-          ) : user ? <p className="meta">Les réponses sont réservées aux Helpers. Vous pouvez aider en commentaire.</p> : (
-            <Alert tone="info"><Link to="/connexion" state={{ from: `/problemes/${p._id}` }} className="lien font-medium">Connectez-vous</Link> pour commenter ou proposer une réponse.</Alert>
-          )}
-      </div>
+      {p.statut !== 'RESOLU' && user && peutRepondre ? (
+        <div id="repondre" className="carte flex scroll-mt-20 gap-3 p-4">
+          <span className="max-sm:hidden"><Avatar user={user} /></span>
+          <div className="min-w-0 flex-1">
+            <EditeurReponse label="Votre réponse" action="Publier la réponse" placeholder="La cause probable, les étapes, et comment vérifier que c'est réglé."
+              onSubmit={async (contenu) => {
+                const { reponse, probleme } = await repondre(p._id, contenu)
+                onReponses((l) => trier([reponse, ...l]))
+                onSuivi(probleme)
+              }} />
+          </div>
+        </div>
+      ) : (
+        <p className="carte px-4 py-3 text-sm text-ink-2">
+          {p.statut === 'RESOLU' ? 'Ce problème est résolu et ne reçoit plus de réponses.'
+            : user ? 'Les réponses sont réservées aux Helpers. Vous pouvez aider en commentaire.'
+            : <><Link to="/connexion" state={{ from: `/problemes/${p._id}` }} className="lien font-medium">Connectez-vous</Link> pour commenter ou proposer une réponse.</>}
+        </p>
+      )}
     </section>
   )
 }

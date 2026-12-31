@@ -3,6 +3,7 @@ import { cheminModification, modifierProbleme, type SaisieProbleme } from '../..
 import { useAuth } from '../../auth/AuthContext'
 import { Chargement, Erreur, Vide } from '../../components/commun/etats'
 import { peutGerer } from '../../utils/problemes'
+import Page from '../../components/Page'
 import ProblemeForm from '../../components/problemes/ProblemeForm'
 import { EnTetePage } from '../../components/ui'
 import { useApi } from '../../hooks/useApi'
@@ -14,10 +15,10 @@ export default function ModifierProbleme() {
   const { user } = useAuth()
   useTitre('Modifier')
   const { data, error, loading, reload } = useApi<{ probleme: Probleme }>(cheminModification(id))
-  if (loading) return <Chargement />
-  if (error || !data) return <div><Erreur message={error ?? 'Réponse du serveur illisible'} onRetry={reload} /></div>
+  if (loading) return <Page><Chargement /></Page>
+  if (error || !data) return <Page><Erreur message={error ?? 'Réponse du serveur illisible'} onRetry={reload} /></Page>
   if (!peutGerer(user, data.probleme)) {
-    return <div><Vide titre="Accès refusé">Seul l'auteur de la publication ou un administrateur peut le modifier.</Vide></div>
+    return <Page><Vide titre="Accès refusé">Seul l'auteur de la publication ou un administrateur peut la modifier.</Vide></Page>
   }
   return <Formulaire key={id} probleme={data.probleme} />
 }
@@ -39,9 +40,9 @@ function Formulaire({ probleme: p }: { probleme: Probleme }) {
   }
 
   return (
-    <div className="max-w-3xl">
+    <Page>
       <EnTetePage titre="Modifier la publication">{p.images.length > 0 && 'Les images déjà publiées sont conservées et ne peuvent pas être changées.'}</EnTetePage>
       <ProblemeForm type={p.type} initial={initial} action="Enregistrer les modifications" onSubmit={enregistrer} onCancel={() => navigate(`/problemes/${p._id}`, { replace: true })} />
-    </div>
+    </Page>
   )
 }

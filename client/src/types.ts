@@ -175,3 +175,19 @@ export interface MessageSalon {
   langage: string
   createdAt: string
 }
+
+export type TypeNotification = 'REPONSE' | 'COMMENTAIRE' | 'REPONSE_ACCEPTEE' | 'REACTION' | 'SALON_OUVERT' | 'SOLUTION_PUBLIEE'
+
+export interface NotificationMembre {
+  _id: string
+  type: TypeNotification
+  acteur: AuteurProbleme | null
+  probleme: Pick<Probleme, '_id' | 'titre' | 'type'>
+  /** La réponse concernée, si l'événement ne porte pas sur la publication elle-même */
+  reponse: string | null
+  commentaire: string | null
+  salon: string | null
+  reaction: TypeReaction | null
+  lue: boolean
+  createdAt: string
+}

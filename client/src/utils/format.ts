@@ -17,6 +17,15 @@ export function ilYA(iso: string) {
   return jours < 7 ? relatif.format(-jours, 'day') : dateFr(iso)
 }
 
+/** « 5 min », « 2 h », « 3 j », puis « 30 oct. » : pour les lignes étroites. */
+export function ilYACourt(iso: string) {
+  const minutes = minutesEntre(iso)
+  if (minutes < 60) return minutes < 1 ? "à l'instant" : `${minutes} min`
+  const heures = Math.floor(minutes / 60)
+  if (heures < 24) return `${heures} h`
+  return heures < 168 ? `${Math.floor(heures / 24)} j` : new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+}
+
 export const minutesEntre = (debut: string, fin: string | number = Date.now()) =>
   Math.max(0, Math.round((new Date(fin).getTime() - new Date(debut).getTime()) / 60_000))
 

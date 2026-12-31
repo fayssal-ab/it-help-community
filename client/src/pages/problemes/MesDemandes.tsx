@@ -4,9 +4,9 @@ import { CHEMIN_MES_DEMANDES } from '../../api/problemes'
 import { useAuth } from '../../auth/AuthContext'
 import { Chargement, Erreur, Vide } from '../../components/commun/etats'
 import { DiscussionsRecentes, SalonsOuverts } from '../../components/Contexte'
+import { Icon } from '../../components/Icon'
 import Page from '../../components/Page'
 import Publication from '../../components/problemes/Publication'
-import SupprimerProbleme from '../../components/problemes/SupprimerProbleme'
 import { Alert, EnTetePage } from '../../components/ui'
 import { useApi } from '../../hooks/useApi'
 import { useTitre } from '../../hooks/useTitre'
@@ -30,23 +30,19 @@ export default function MesDemandes() {
 
   return (
     <Page aside={<><SalonsOuverts /><DiscussionsRecentes /></>}>
-      <EnTetePage titre="Mes publications" />
-      {succes && <div className="p-4"><Alert tone="success">{succes}</Alert></div>}
+      <EnTetePage titre="Mes publications" action={<Link to="/problemes/nouveau" className="btn btn-plein"><Icon name="plus" className="size-4" />Publier</Link>} />
+      {succes && <Alert tone="success">{succes}</Alert>}
       {loading ? <Chargement />
         : error || !data ? <Erreur message={error ?? 'Réponse du serveur illisible'} onRetry={reload} />
-        : !actif ? <Vide titre="Vous n'avez encore rien publié"><Link to="/problemes/nouveau" className="lien">Décrire un problème</Link> ou <Link to="/recherche" className="lien">chercher s'il est déjà résolu</Link>.</Vide>
+        : !actif ? <Vide titre="Vous n'avez encore rien publié" illustration="fil"><Link to="/problemes/nouveau" className="lien">Décrire un problème</Link> ou <Link to="/recherche" className="lien">chercher s'il est déjà résolu</Link>.</Vide>
         : (
           <>
-            <div role="group" aria-label="Filtrer" className="onglets">
+            <div role="group" aria-label="Filtrer" className="carte onglets border-b-0">
               {groupes.map((g) => <button key={g.cle} type="button" className="onglet" aria-pressed={g === actif} onClick={() => setGroupe(g.cle)}>{g.titre} <span className="font-normal text-muted">{g.liste.length}</span></button>)}
             </div>
             {actif.liste.map((p) => (
-              <Publication key={p._id} probleme={user ? { ...p, auteur: { _id: user.id, prenom: user.prenom, nom: user.nom, role: user.role, avatar: user.avatar } } : p} actions={
-                <>
-                  <Link to={`/problemes/${p._id}/modifier`} className="action">Modifier</Link>
-                  <SupprimerProbleme probleme={p} onDeleted={() => { setSucces('Publication supprimée'); reload() }} />
-                </>
-              } />
+              <Publication key={p._id} probleme={user ? { ...p, auteur: { _id: user.id, prenom: user.prenom, nom: user.nom, role: user.role, avatar: user.avatar } } : p}
+                onSupprime={() => { setSucces('Publication supprimée'); reload() }} />
             ))}
           </>
         )}
