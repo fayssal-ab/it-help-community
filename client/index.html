@@ -4,8 +4,14 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="IT Help Community — plateforme d'entraide informatique" />
+    <meta name="description" content="IT Help Community : posez une question informatique, partagez ce que vous savez, résolvez à plusieurs." />
     <title>IT Help Community</title>
+    <script>
+      // Avant le premier affichage, pour ne pas montrer l'écran clair à ceux qui ont choisi le sombre
+      const theme = localStorage.getItem('ihc.theme')
+      const sombre = theme === 'sombre' || (theme !== 'clair' && matchMedia('(prefers-color-scheme: dark)').matches)
+      document.documentElement.dataset.theme = sombre ? 'sombre' : 'clair'
+    </script>
   </head>
   <body>
     <div id="root"></div>

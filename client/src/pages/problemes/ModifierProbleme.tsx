@@ -4,17 +4,20 @@ import { useAuth } from '../../auth/AuthContext'
 import { Chargement, Erreur, Vide } from '../../components/commun/etats'
 import { peutGerer } from '../../utils/problemes'
 import ProblemeForm from '../../components/problemes/ProblemeForm'
+import { EnTetePage } from '../../components/ui'
 import { useApi } from '../../hooks/useApi'
+import { useTitre } from '../../hooks/useTitre'
 import type { Probleme } from '../../types'
 
 export default function ModifierProbleme() {
   const { id = '' } = useParams()
   const { user } = useAuth()
+  useTitre('Modifier')
   const { data, error, loading, reload } = useApi<{ probleme: Probleme }>(cheminModification(id))
   if (loading) return <Chargement />
-  if (error || !data) return <div className="mx-auto max-w-3xl"><Erreur message={error ?? 'Réponse du serveur illisible'} onRetry={reload} /></div>
+  if (error || !data) return <div><Erreur message={error ?? 'Réponse du serveur illisible'} onRetry={reload} /></div>
   if (!peutGerer(user, data.probleme)) {
-    return <div className="mx-auto mt-10 max-w-md"><Vide titre="Accès refusé">Seul l'auteur du problème ou un administrateur peut le modifier.</Vide></div>
+    return <div><Vide titre="Accès refusé">Seul l'auteur de la publication ou un administrateur peut le modifier.</Vide></div>
   }
   return <Formulaire key={id} probleme={data.probleme} />
 }
@@ -32,16 +35,13 @@ function Formulaire({ probleme: p }: { probleme: Probleme }) {
     ) as Partial<SaisieProbleme>
     const modifie = Object.keys(changements).length > 0
     if (modifie) await modifierProbleme(p._id, changements)
-    navigate(`/problemes/${p._id}`, { replace: true, state: { flash: modifie ? 'Problème modifié' : 'Aucune modification à enregistrer' } })
+    navigate(`/problemes/${p._id}`, { replace: true, state: { flash: modifie ? 'Publication modifiée' : 'Aucune modification à enregistrer' } })
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <header>
-        <h1 className="text-[26px] font-extrabold tracking-tight">Modifier le problème</h1>
-        {p.images.length > 0 && <p className="text-muted">Les images déjà publiées sont conservées et ne peuvent pas être changées.</p>}
-      </header>
-      <ProblemeForm initial={initial} action="Enregistrer les modifications" onSubmit={enregistrer} onCancel={() => navigate(`/problemes/${p._id}`, { replace: true })} />
+    <div className="max-w-3xl">
+      <EnTetePage titre="Modifier la publication">{p.images.length > 0 && 'Les images déjà publiées sont conservées et ne peuvent pas être changées.'}</EnTetePage>
+      <ProblemeForm type={p.type} initial={initial} action="Enregistrer les modifications" onSubmit={enregistrer} onCancel={() => navigate(`/problemes/${p._id}`, { replace: true })} />
     </div>
   )
 }

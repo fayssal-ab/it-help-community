@@ -1,13 +1,12 @@
 import { Link } from 'react-router-dom'
+import { EnTetePage } from '../components/ui'
+import { useTitre } from '../hooks/useTitre'
 
 export default function NotFound() {
+  useTitre('Page introuvable')
   return (
-    <div className="grid min-h-[60vh] place-items-center text-center">
-      <div>
-        <p className="font-mono text-5xl font-bold text-lime-dark">404</p>
-        <p className="mt-3 text-muted">Cette page n'existe pas.</p>
-        <Link to="/" className="btn btn-ink mt-6">Retour à l'accueil</Link>
-      </div>
-    </div>
+    <EnTetePage titre="Cette page n'existe pas">
+      L'adresse est peut-être incomplète, ou la publication a été supprimée. Reprenez depuis <Link to="/" className="lien">l'accueil</Link> ou <Link to="/recherche" className="lien">la recherche</Link>.
+    </EnTetePage>
   )
 }

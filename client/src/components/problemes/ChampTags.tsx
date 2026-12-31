@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Icon } from '../Icon'
 import { Field } from '../ui'
 
 export default function ChampTags({ tags, onChange }: { tags: string[]; onChange: (tags: string[]) => void }) {
@@ -12,21 +11,21 @@ export default function ChampTags({ tags, onChange }: { tags: string[]; onChange
   }
 
   return (
-    <div>
+    <>
       <Field label="Tags" hint="Validez chaque tag avec Entrée ou une virgule, ex. : wifi, dns">
         <input className="input" value={saisie} onChange={(e) => setSaisie(e.target.value)} onBlur={ajouter}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); ajouter() } }} />
       </Field>
       {tags.length > 0 && (
-        <ul className="mt-2 flex flex-wrap gap-1.5">
+        <ul className="-mt-3 flex flex-wrap gap-2">
           {tags.map((t, i) => (
-            <li key={`${t}-${i}`} className="tag inline-flex max-w-full items-center gap-1.5">
+            <li key={`${t}-${i}`} className="inline-flex max-w-full items-center rounded border border-line bg-surface-2 pl-2 font-mono text-[12.5px]">
               <span className="truncate">{t}</span>
-              <button type="button" aria-label={`Retirer le tag ${t}`} className="hover:text-[#C2361A]" onClick={() => onChange(tags.filter((_, j) => j !== i))}><Icon name="x" className="size-3" /></button>
+              <button type="button" aria-label={`Retirer le tag ${t}`} className="px-2 py-1 hover:text-accent" onClick={() => onChange(tags.filter((_, j) => j !== i))}><span aria-hidden="true">×</span></button>
             </li>
           ))}
         </ul>
       )}
-    </div>
+    </>
   )
 }

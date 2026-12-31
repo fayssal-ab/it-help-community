@@ -49,8 +49,8 @@ export default function CategorieForm({ initial, action, onSubmit, onCancel }: P
         </Field>
       </div>
       <div className="flex gap-2">
-        <button className="btn btn-ink" disabled={busy}>{busy ? 'Enregistrement…' : action}</button>
-        {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={busy}>Annuler</button>}
+        <button className="btn btn-plein" disabled={busy}>{busy ? 'Enregistrement…' : action}</button>
+        {onCancel && <button type="button" className="btn" onClick={onCancel} disabled={busy}>Annuler</button>}
       </div>
     </form>
   )

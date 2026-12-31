@@ -3,7 +3,7 @@ import { cheminProbleme } from './problemes'
 import type { Probleme, Reponse } from '../types'
 
 /** Ce qui change sur le problème quand on répond, accepte ou clôture. */
-export type SuiviProbleme = Pick<Probleme, 'statut' | 'nbReponses'>
+export type SuiviProbleme = Pick<Probleme, 'statut' | 'nbReponses' | 'resoluLe'>
 
 const cheminReponse = (id: string) => `/reponses/${encodeURIComponent(id)}`
 

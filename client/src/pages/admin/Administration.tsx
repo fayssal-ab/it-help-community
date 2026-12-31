@@ -8,22 +8,23 @@ import { useAuth } from '../../auth/AuthContext'
 import ChampRecherche from '../../components/commun/ChampRecherche'
 import ConfirmDialog from '../../components/commun/ConfirmDialog'
 import { Chargement, Erreur, Vide } from '../../components/commun/etats'
-import { Icon } from '../../components/Icon'
-import { StatutBadge } from '../../components/problemes/Badges'
-import { Alert, Avatar, RoleBadge } from '../../components/ui'
+import PaginationListe from '../../components/commun/PaginationListe'
+import { Nature } from '../../components/problemes/Etat'
+import { Alert, EnTetePage } from '../../components/ui'
 import { useApi } from '../../hooks/useApi'
+import { useTitre } from '../../hooks/useTitre'
 import type { Pagination, Probleme, StatsAdmin, Utilisateur } from '../../types'
 import { compter, dateFr } from '../../utils/format'
 
 export default function Administration() {
   const stats = useApi<{ stats: StatsAdmin }>(CHEMIN_STATS)
+  useTitre('Administration')
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      <header>
-        <h1 className="text-[26px] font-extrabold tracking-tight">Administration</h1>
-        <p className="text-muted">Gérer les comptes et surveiller les publications.</p>
-      </header>
+    <div className="min-h-dvh border-line lg:border-r">
+      <div>
+      <EnTetePage titre="Administration" />
       {stats.error ? <Erreur message={stats.error} onRetry={stats.reload} /> : <Chiffres stats={stats.data?.stats} />}
+      </div>
       <Comptes onChange={stats.reload} />
       <Publications onChange={stats.reload} />
     </div>
@@ -33,17 +34,17 @@ export default function Administration() {
 function Chiffres({ stats: s }: { stats?: StatsAdmin }) {
   const cartes = [
     { nom: 'Comptes', valeur: s?.utilisateurs, detail: s && `${compter(s.helpers, 'Helper')}, ${compter(s.suspendus, 'suspendu')}` },
-    { nom: 'Problèmes', valeur: s?.problemes, detail: s && compter(s.resolus, 'résolu') },
+    { nom: 'Publications', valeur: s?.problemes, detail: s && `${compter(s.resolus, 'problème')} résolu${s.resolus > 1 ? 's' : ''}` },
     { nom: 'Réponses', valeur: s?.reponses },
     { nom: 'Commentaires', valeur: s?.commentaires },
   ]
   return (
-    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <dl className="grid grid-cols-2 border-b border-line md:grid-cols-4 md:divide-x md:divide-line">
       {cartes.map((c) => (
-        <div key={c.nom} className="card p-4">
-          <dt className="text-xs font-semibold text-muted">{c.nom}</dt>
-          <dd className="mt-1 text-[26px] font-extrabold tracking-tight">{c.valeur ?? '…'}</dd>
-          <dd className="min-h-4 text-xs text-muted">{c.detail}</dd>
+        <div key={c.nom} className="px-4 py-3.5">
+          <dt className="text-sm text-ink-2">{c.nom}</dt>
+          <dd className="titre text-xl tabular-nums">{c.valeur ?? '…'}</dd>
+          <dd className="min-h-5 text-[13px] text-muted">{c.detail}</dd>
         </div>
       ))}
     </dl>
@@ -55,8 +56,8 @@ function Comptes({ onChange }: { onChange: () => void }) {
   const [statut, setStatut] = useState('')
   const { data, error, loading, reload } = useApi<{ utilisateurs: Utilisateur[]; total: number }>(cheminComptes(q, statut))
   return (
-    <section aria-labelledby="titre-comptes" className="space-y-4">
-      <h2 id="titre-comptes" className="text-[19px] font-extrabold tracking-tight">Comptes</h2>
+    <section aria-labelledby="titre-comptes" className="space-y-4 border-b border-line px-4 py-5">
+      <h2 id="titre-comptes" className="titre-section">Comptes</h2>
       <div className="flex flex-wrap gap-3">
         <div className="min-w-0 flex-1 basis-60">
           <ChampRecherche type="search" value={q} onChange={setQ} placeholder="Nom ou e-mail" aria-label="Rechercher un compte" />
@@ -73,7 +74,7 @@ function Comptes({ onChange }: { onChange: () => void }) {
         : (
           <>
             <TableComptes initial={data.utilisateurs} onChange={onChange} />
-            {data.total > data.utilisateurs.length && <p className="text-xs text-muted">{data.utilisateurs.length} comptes affichés sur {data.total}. Précisez la recherche pour voir les autres.</p>}
+            {data.total > data.utilisateurs.length && <p className="text-[13px] text-muted">{data.utilisateurs.length} comptes affichés sur {data.total}. Précisez la recherche pour voir les autres.</p>}
           </>
         )}
     </section>
@@ -103,33 +104,28 @@ function TableComptes({ initial, onChange }: { initial: Utilisateur[]; onChange:
   return (
     <>
       {error && <Alert>{error}</Alert>}
-      <div className="card overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left">
-          <thead className="border-b border-line text-xs text-muted">
-            <tr>{['Membre', 'Inscrit le', 'Réponses', 'Statut', 'Action'].map((t) => <th key={t} scope="col" className="px-4 py-3 font-semibold">{t}</th>)}</tr>
+      <div className="overflow-x-auto border-t border-line">
+        <table className="w-full min-w-[640px] text-left text-sm">
+          <thead className="border-b border-line text-[13px] text-muted">
+            <tr>{['Membre', 'Inscrit le', 'Réponses', 'Statut', 'Action'].map((t) => <th key={t} scope="col" className="py-2.5 pr-6 font-medium">{t}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-line">
             {comptes.map((u) => (
               <tr key={u.id}>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <Avatar user={u} />
-                    <div className="min-w-0">
-                      <p className="flex items-center gap-1.5 font-bold">{u.prenom} {u.nom}<RoleBadge role={u.role} /></p>
-                      <p className="text-xs text-muted">{u.email}</p>
-                    </div>
-                  </div>
+                <td className="py-2.5 pr-6">
+                  <p><Link to={`/membres/${u.id}`} className="font-medium hover:text-accent">{u.prenom} {u.nom}</Link>{u.role !== 'User' && <span className="text-muted">, {u.role}</span>}</p>
+                  <p className="meta">{u.email}</p>
                 </td>
-                <td className="px-4 py-3 whitespace-nowrap">{dateFr(u.createdAt)}</td>
-                <td className="px-4 py-3">{u.nbreReponses}</td>
-                <td className="px-4 py-3">
-                  <span className={`rounded-md px-2 py-0.5 text-[11.5px] font-bold ${u.statut === 'ACTIF' ? 'bg-green-bg text-[#0E6B47]' : 'bg-coral-bg text-[#A8301A]'}`}>
+                <td className="py-2.5 pr-6 whitespace-nowrap">{dateFr(u.createdAt)}</td>
+                <td className="py-2.5 pr-6">{u.nbreReponses}</td>
+                <td className="py-2.5 pr-6">
+                  <span className={u.statut === 'ACTIF' ? '' : 'font-semibold text-danger'}>
                     {u.statut === 'ACTIF' ? 'Actif' : 'Suspendu'}
                   </span>
                 </td>
-                <td className="px-4 py-3">
-                  {u.id === moi?.id ? <span className="text-xs text-muted">Votre compte</span> : (
-                    <button type="button" className={`btn py-1.5 ${u.statut === 'ACTIF' ? 'text-[#C2361A] hover:border-[#C2361A]' : ''}`} disabled={busy === u.id}
+                <td className="py-2.5 pr-6">
+                  {u.id === moi?.id ? <span className="text-sm text-muted">Votre compte</span> : (
+                    <button type="button" className={`action ${u.statut === 'ACTIF' ? 'text-danger' : ''}`} disabled={busy === u.id}
                       aria-label={`${u.statut === 'ACTIF' ? 'Suspendre' : 'Réactiver'} ${u.prenom} ${u.nom}`} onClick={() => basculer(u)}>
                       {u.statut === 'ACTIF' ? 'Suspendre' : 'Réactiver'}
                     </button>
@@ -152,10 +148,10 @@ function Publications({ onChange }: { onChange: () => void }) {
   const { data, error, loading, reload } = useApi<{ problemes: Probleme[]; pagination: Pagination }>(cheminProblemes({ q, page }))
 
   return (
-    <section aria-labelledby="titre-publications" className="space-y-4">
+    <section aria-labelledby="titre-publications" className="space-y-4 px-4 py-5">
       <div>
-        <h2 id="titre-publications" className="text-[19px] font-extrabold tracking-tight">Publications</h2>
-        <p className="text-muted">Pour supprimer une réponse ou un commentaire, ouvrez le problème.</p>
+        <h2 id="titre-publications" className="titre-section">Publications</h2>
+        <p className="meta">Pour supprimer une réponse ou un commentaire, ouvrez le problème.</p>
       </div>
       <ChampRecherche type="search" value={q} onChange={(v) => { setQ(v); setPage(1) }} placeholder="Mot-clé" aria-label="Rechercher une publication" />
       {succes && <Alert tone="success">{succes}</Alert>}
@@ -163,30 +159,24 @@ function Publications({ onChange }: { onChange: () => void }) {
         : error || !data ? <Erreur message={error ?? 'Réponse du serveur illisible'} onRetry={reload} />
         : data.problemes.length === 0 ? <Vide titre="Aucune publication" />
         : (
-          <ul className="card divide-y divide-line">
+          <ul className="divide-y divide-line border-y border-line">
             {data.problemes.map((p) => (
-              <li key={p._id} className="flex flex-wrap items-center gap-3 p-4">
+              <li key={p._id} className="flex flex-wrap items-baseline gap-x-8 gap-y-2 py-3">
                 <div className="min-w-0 flex-1 basis-60">
-                  <Link to={`/problemes/${p._id}`} className="font-bold break-words hover:underline">{p.titre}</Link>
-                  <p className="text-xs text-muted">
-                    {p.auteur && typeof p.auteur !== 'string' ? `${p.auteur.prenom} ${p.auteur.nom}` : 'Compte supprimé'} · {dateFr(p.createdAt)} · {compter(p.nbReponses, 'réponse')}
+                  <Link to={`/problemes/${p._id}`} className="font-medium break-words hover:text-accent">{p.titre}</Link>
+                  <p className="text-[13px] text-muted">
+                    {p.auteur && typeof p.auteur !== 'string' ? `${p.auteur.prenom} ${p.auteur.nom}` : 'Compte supprimé'}, {dateFr(p.createdAt)}{p.type === 'PROBLEME' && `, ${compter(p.nbReponses, 'réponse')}`}
                   </p>
                 </div>
-                <StatutBadge statut={p.statut} />
-                <button type="button" className="btn py-1.5 text-[#C2361A] hover:border-[#C2361A]" aria-label={`Supprimer ${p.titre}`} onClick={() => setASupprimer(p)}>
-                  <Icon name="trash" className="size-4" />Supprimer
+                <Nature probleme={p} />
+                <button type="button" className="action text-danger" aria-label={`Supprimer ${p.titre}`} onClick={() => setASupprimer(p)}>
+                  Supprimer
                 </button>
               </li>
             ))}
           </ul>
         )}
-      {data && data.pagination.pages > 1 && (
-        <nav aria-label="Pages des publications" className="flex items-center justify-center gap-3">
-          <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>Précédent</button>
-          <span className="text-muted">Page {page} sur {data.pagination.pages}</span>
-          <button type="button" className="btn" disabled={page >= data.pagination.pages} onClick={() => setPage(page + 1)}>Suivant</button>
-        </nav>
-      )}
+      {data && <PaginationListe pagination={data.pagination} onPage={setPage} />}
       {aSupprimer && (
         <ConfirmDialog titre="Supprimer cette publication ?" action="Supprimer définitivement" onClose={() => setASupprimer(null)}
           onConfirm={async () => {
@@ -198,7 +188,7 @@ function Publications({ onChange }: { onChange: () => void }) {
             else reload()
             onChange()
           }}>
-          <p>« <b className="break-words text-text">{aSupprimer.titre}</b> », ses réponses et ses commentaires seront supprimés. Cette action est définitive.</p>
+          <p>« <b className="break-words text-ink">{aSupprimer.titre}</b> », ses réponses et ses commentaires seront supprimés. Cette action est définitive.</p>
         </ConfirmDialog>
       )}
     </section>

@@ -1,50 +1,55 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CHEMIN_MES_DEMANDES } from '../../api/problemes'
 import { useAuth } from '../../auth/AuthContext'
 import { Chargement, Erreur, Vide } from '../../components/commun/etats'
-import { Icon } from '../../components/Icon'
-import { peutGerer, STATUTS } from '../../utils/problemes'
-import ProblemeCard from '../../components/problemes/ProblemeCard'
+import { DiscussionsRecentes, SalonsOuverts } from '../../components/Contexte'
+import Page from '../../components/Page'
+import Publication from '../../components/problemes/Publication'
 import SupprimerProbleme from '../../components/problemes/SupprimerProbleme'
-import { Alert } from '../../components/ui'
-import { CHEMIN_MES_DEMANDES } from '../../api/problemes'
+import { Alert, EnTetePage } from '../../components/ui'
 import { useApi } from '../../hooks/useApi'
+import { useTitre } from '../../hooks/useTitre'
 import type { Probleme } from '../../types'
+import { STATUTS } from '../../utils/problemes'
 
 export default function MesDemandes() {
   const { user } = useAuth()
   const { data, error, loading, reload } = useApi<{ problemes: Probleme[] }>(CHEMIN_MES_DEMANDES)
   const [succes, setSucces] = useState<string | null>(null)
+  const [groupe, setGroupe] = useState('')
+  useTitre('Mes publications')
+
+  const publications = data?.problemes ?? []
+  const groupes = [
+    { cle: '', titre: 'Toutes', liste: publications },
+    ...STATUTS.map((s) => ({ cle: s.value as string, titre: s.pluriel, liste: publications.filter((p) => p.type === 'PROBLEME' && p.statut === s.value) })),
+    { cle: 'autres', titre: 'Discussions, articles, projets', liste: publications.filter((p) => p.type !== 'PROBLEME') },
+  ].filter((g) => g.liste.length > 0)
+  const actif = groupes.find((g) => g.cle === groupe) ?? groupes[0]
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Mes demandes</h1>
-          <p className="text-muted">Suivez les problèmes que vous avez publiés.</p>
-        </div>
-        <Link to="/problemes/nouveau" className="btn btn-lime"><Icon name="plus" className="size-4" />Publier un problème</Link>
-      </header>
-      {succes && <Alert tone="success">{succes}</Alert>}
+    <Page aside={<><SalonsOuverts /><DiscussionsRecentes /></>}>
+      <EnTetePage titre="Mes publications" />
+      {succes && <div className="p-4"><Alert tone="success">{succes}</Alert></div>}
       {loading ? <Chargement />
         : error || !data ? <Erreur message={error ?? 'Réponse du serveur illisible'} onRetry={reload} />
-        : data.problemes.length === 0 ? <Vide titre="Vous n'avez aucune demande">Décrivez votre problème : la communauté vous aidera.</Vide>
-        : STATUTS.map((s) => {
-          const groupe = data.problemes.filter((p) => p.statut === s.value)
-          return groupe.length > 0 && (
-            <section key={s.value} className="space-y-5">
-              <h2 className="text-[17px] font-bold">{s.pluriel} <span className="font-normal text-muted">({groupe.length})</span></h2>
-              {groupe.map((p) => (
-                <ProblemeCard key={p._id} probleme={user ? { ...p, auteur: { _id: user.id, prenom: user.prenom, nom: user.nom, role: user.role } } : p} actions={peutGerer(user, p) && (
-                  <>
-                    <Link to={`/problemes/${p._id}/modifier`} className="btn"><Icon name="edit" className="size-4" />Modifier</Link>
-                    <SupprimerProbleme probleme={p} onDeleted={() => { setSucces('Problème supprimé'); reload() }} />
-                  </>
-                )} />
-              ))}
-            </section>
-          )
-        })}
-    </div>
+        : !actif ? <Vide titre="Vous n'avez encore rien publié"><Link to="/problemes/nouveau" className="lien">Décrire un problème</Link> ou <Link to="/recherche" className="lien">chercher s'il est déjà résolu</Link>.</Vide>
+        : (
+          <>
+            <div role="group" aria-label="Filtrer" className="onglets">
+              {groupes.map((g) => <button key={g.cle} type="button" className="onglet" aria-pressed={g === actif} onClick={() => setGroupe(g.cle)}>{g.titre} <span className="font-normal text-muted">{g.liste.length}</span></button>)}
+            </div>
+            {actif.liste.map((p) => (
+              <Publication key={p._id} probleme={user ? { ...p, auteur: { _id: user.id, prenom: user.prenom, nom: user.nom, role: user.role, avatar: user.avatar } } : p} actions={
+                <>
+                  <Link to={`/problemes/${p._id}/modifier`} className="action">Modifier</Link>
+                  <SupprimerProbleme probleme={p} onDeleted={() => { setSucces('Publication supprimée'); reload() }} />
+                </>
+              } />
+            ))}
+          </>
+        )}
+    </Page>
   )
 }

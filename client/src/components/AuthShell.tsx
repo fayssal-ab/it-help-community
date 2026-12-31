@@ -1,36 +1,44 @@
 import type { ReactNode } from 'react'
-import { Logo } from './ui'
+import { Link } from 'react-router-dom'
+import { cheminProblemes } from '../api/problemes'
+import { useApi } from '../hooks/useApi'
+import { useTitre } from '../hooks/useTitre'
+import type { Pagination, Probleme } from '../types'
+import { ilYA } from '../utils/format'
+import { Nature } from './problemes/Etat'
+import { Avatar, Logo, Membre } from './ui'
 
-/** Mise en page des écrans d'inscription et de connexion (maquettes 02 et 03). */
+/** Inscription et connexion : le formulaire, et à côté ce qui se dit en ce moment dans la communauté. */
 export default function AuthShell({ title, subtitle, children }: { title: string; subtitle: ReactNode; children: ReactNode }) {
+  useTitre(title)
+  const recents = useApi<{ problemes: Probleme[]; pagination: Pagination }>(cheminProblemes({})).data?.problemes.slice(0, 5) ?? []
   return (
-    <div className="grid min-h-screen lg:grid-cols-[1fr_1.1fr]">
-      <section className="relative hidden flex-col justify-between overflow-hidden bg-ink p-12 text-[#C9CCE0] lg:flex">
-        <Logo dark />
-        <div>
-          <p className="font-mono text-sm text-lime">$ help --community</p>
-          <h2 className="mt-3 max-w-md text-4xl leading-tight font-extrabold tracking-tight text-white">
-            Un problème informatique ? <span className="text-lime">La communauté répond.</span>
-          </h2>
-          <p className="mt-4 max-w-md text-[15px] text-[#AEB3CF]">
-            Décrivez votre souci, recevez des solutions de Helpers, et gardez une trace des problèmes résolus pour aider les suivants.
-          </p>
-          <pre className="mt-8 max-w-md rounded-xl bg-ink-2 p-4 font-mono text-[12.5px] leading-relaxed text-[#D8DBEE]">
-            <span className="text-[#6E7493]"># Exemple de problème résolu</span>{'\n'}
-            <span className="text-[#FF8A70]">ERR_NAME_NOT_RESOLVED</span>{'\n'}
-            <span className="text-lime">✓</span> ipconfig /flushdns
-          </pre>
-        </div>
-        <p className="text-xs text-[#6E7493]">EMSI · 4IIR · Groupe 22 — Mini-projet NoSQL</p>
-      </section>
-      <section className="flex items-center justify-center px-5 py-10">
-        <div className="w-full max-w-[420px]">
-          <div className="mb-8 lg:hidden"><Logo /></div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">{title}</h1>
-          <p className="mt-1.5 mb-7 text-muted">{subtitle}</p>
+    <div className="mx-auto max-w-[64rem]">
+      <header className="flex h-14 items-center justify-between border-b border-line px-4"><Logo /><Link to="/" className="action">Parcourir sans compte</Link></header>
+      <main className="grid lg:grid-cols-[25rem_minmax(0,1fr)]">
+        <section className="border-line px-4 py-8 lg:min-h-[calc(100dvh-3.5rem)] lg:border-r lg:pr-8">
+          <h1 className="titre-page">{title}</h1>
+          <p className="mt-1 mb-6 text-sm text-ink-2">{subtitle}</p>
           {children}
-        </div>
-      </section>
+        </section>
+        {recents.length > 0 && (
+          <aside aria-labelledby="titre-recents" className="hidden px-8 py-8 lg:block">
+            <h2 id="titre-recents" className="titre-section">En ce moment</h2>
+            <ul>
+              {recents.map((p) => (
+                <li key={p._id} className="flex gap-3 border-b border-line py-3.5">
+                  <Avatar user={typeof p.auteur === 'string' ? null : p.auteur} taille="sm" />
+                  <div className="min-w-0 flex-1 text-sm">
+                    <p className="flex flex-wrap items-center gap-x-1.5"><Membre auteur={p.auteur} /><span className="meta">{ilYA(p.createdAt)}</span></p>
+                    <Link to={`/problemes/${p._id}`} className="break-words hover:text-accent">{p.titre}</Link>
+                  </div>
+                  <Nature probleme={p} />
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
+      </main>
     </div>
   )
 }
