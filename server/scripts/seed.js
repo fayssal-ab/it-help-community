@@ -7,7 +7,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { connectDb, disconnectDb } from '../src/db.js';
-import { Answer, Category, Comment, Problem, Reaction, Salon, SalonMessage, User } from '../src/models/index.js';
+import { Answer, Category, Comment, Notification, Problem, Reaction, Salon, SalonMessage, User } from '../src/models/index.js';
+import { DUREE_NOTIFICATION } from '../src/models/Notification.js';
+import { creerNotifications } from '../src/utils/notifications.js';
 import { MEMBRES, PUBLICATIONS_COMMUNAUTE, SALONS_OUVERTS } from './exemples/communaute.js';
 import { PUBLICATIONS } from './exemples/publications.js';
 
@@ -27,7 +29,7 @@ const FICHIERS = path.join(import.meta.dirname, 'exemples', 'fichiers');
 const avant = (heures) => new Date(Date.now() - heures * 3_600_000);
 
 await connectDb();
-await Promise.all([Reaction.init(), Salon.init()]);
+await Promise.all([Reaction.init(), Salon.init(), Notification.init()]);
 
 /* ---- Catégories ---- */
 for (const categorie of CATEGORIES) {
@@ -148,5 +150,49 @@ const aGarder = await Problem.find({ type: 'ARTICLE' }).sort({ createdAt: -1 }).
 for (const prenom of ['Salma', 'Yassine']) {
   await User.updateOne({ _id: membres.get(prenom), 'signets.0': { $exists: false } }, { $set: { signets: aGarder.map((p) => p._id) } });
 }
+
+/* ---- Notifications : elles racontent les échanges ci-dessus, entre membres de la démonstration ---- */
+const deLaDemo = { $in: [...membres.values()] };
+let notifications = 0;
+/** Au-delà de 24 h, déjà lue ; au-delà de 90 jours, MongoDB l'effacerait. Une notification existante n'est pas touchée. */
+async function prevenir(destinataires, { createdAt, ...champs }) {
+  const age = Date.now() - createdAt;
+  if (age < DUREE_NOTIFICATION) notifications += await creerNotifications(destinataires, { ...champs, createdAt, lue: age > 24 * 3_600_000 });
+}
+
+const problemes = new Map((await Problem.find({ auteur: deLaDemo })).map((p) => [String(p._id), p]));
+const reponses = new Map((await Answer.find({ auteur: deLaDemo })).map((r) => [String(r._id), r]));
+/** La publication ou la réponse visée par un commentaire ou une réaction. */
+const cibleDe = ({ cible, cibleId }) => {
+  const document = (cible === 'Reponse' ? reponses : problemes).get(String(cibleId));
+  return document && { document, champs: cible === 'Reponse' ? { probleme: document.probleme, reponse: document._id } : { probleme: document._id } };
+};
+
+for (const r of reponses.values()) {
+  const probleme = problemes.get(String(r.probleme));
+  if (!probleme) continue;
+  const champs = { probleme: probleme._id, reponse: r._id };
+  await prevenir([probleme.auteur, ...(r.salon ? r.contributeurs : [])], { ...champs, type: r.salon ? 'SOLUTION_PUBLIEE' : 'REPONSE', salon: r.salon, acteur: r.auteur, createdAt: r.createdAt });
+  if (r.estAcceptee && probleme.resoluLe) await prevenir([r.auteur, ...r.contributeurs], { ...champs, type: 'REPONSE_ACCEPTEE', acteur: probleme.auteur, createdAt: probleme.resoluLe });
+}
+for (const c of await Comment.find({ auteur: deLaDemo })) {
+  const cible = cibleDe(c);
+  if (cible) await prevenir([cible.document.auteur], { ...cible.champs, type: 'COMMENTAIRE', commentaire: c._id, acteur: c.auteur, createdAt: c.createdAt });
+}
+for (const s of await Salon.find({ hote: deLaDemo })) {
+  const probleme = problemes.get(String(s.probleme));
+  if (probleme) await prevenir([probleme.auteur], { type: 'SALON_OUVERT', probleme: probleme._id, salon: s._id, acteur: s.hote, createdAt: s.createdAt });
+}
+// Deux réactions par publication suffisent. Le script les crée toutes au même instant : on les date peu après leur cible.
+const vues = new Map();
+for (const r of await Reaction.find({ auteur: deLaDemo }).sort({ _id: 1 })) {
+  const cible = cibleDe(r);
+  const rang = vues.get(String(r.cibleId)) ?? 0;
+  if (!cible || rang >= 2) continue;
+  vues.set(String(r.cibleId), rang + 1);
+  const createdAt = new Date(Math.min(r.createdAt, cible.document.createdAt.getTime() + (rang + 1) * 40 * 60_000));
+  await prevenir([cible.document.auteur], { ...cible.champs, type: 'REACTION', reaction: r.type, acteur: r.auteur, createdAt });
+}
+console.log(notifications ? `+ ${notifications} notifications` : '= Notifications déjà présentes');
 
 await disconnectDb();

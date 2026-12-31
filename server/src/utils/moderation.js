@@ -2,7 +2,7 @@
  * Suppressions « en cascade » (Partie 3) : MongoDB ne supprime pas lui-même les documents liés,
  * il faut donc retirer aussi les réponses, les commentaires et mettre à jour les compteurs.
  */
-import { Answer, Comment, Problem, Reaction, Salon, SalonMessage, User } from '../models/index.js';
+import { Answer, Comment, Notification, Problem, Reaction, Salon, SalonMessage, User } from '../models/index.js';
 import { supprimerImages, supprimerPieces } from '../middleware/upload.js';
 
 export async function supprimerProblemeEtSuite(probleme) {
@@ -23,6 +23,7 @@ export async function nettoyerSuite(probleme) {
     Answer.deleteMany({ probleme: probleme._id }),
     SalonMessage.deleteMany({ salon: { $in: salons.map((s) => s._id) } }),
     Salon.deleteMany({ probleme: probleme._id }),
+    Notification.deleteMany({ probleme: probleme._id }),
     User.updateMany({ signets: probleme._id }, { $pull: { signets: probleme._id } }),
   ]);
   if (reponses.length) {
@@ -39,6 +40,7 @@ export async function supprimerReponseEtSuite(reponse) {
   await reponse.deleteOne();
   await Comment.deleteMany({ cible: 'Reponse', cibleId: reponse._id });
   await Reaction.deleteMany({ cibleId: reponse._id });
+  await Notification.deleteMany({ probleme: reponse.probleme, reponse: reponse._id });
   await User.updateOne({ _id: reponse.auteur, nbreReponses: { $gt: 0 } }, { $inc: { nbreReponses: -1 } });
 
   const probleme = await Problem.findById(reponse.probleme);

@@ -13,6 +13,7 @@ import { optionalAuth, requireAuth, requireRole } from '../middleware/auth.js';
 import { conflict, forbidden, notFound } from '../utils/httpError.js';
 import { requireFields } from '../utils/validate.js';
 import { avecReactions } from '../utils/reactions.js';
+import { notifier } from '../utils/notifications.js';
 import { ajouterReponse, AUTEURS } from '../utils/reponses.js';
 import { fermerSalon } from '../utils/salons.js';
 
@@ -40,6 +41,7 @@ reponsesDuProbleme.get('/reponses', optionalAuth, async (req, res) => {
 reponsesDuProbleme.post('/reponses', requireAuth, requireRole('Helper', 'Admin'), async (req, res) => {
   requireFields(req.body, ['contenu']);
   const { reponse, probleme } = await ajouterReponse(req.params.id, req.user, { contenu: req.body.contenu });
+  await notifier([probleme.auteur], { type: 'REPONSE', acteur: req.user._id, probleme: probleme._id, reponse: reponse._id });
   res.status(201).json({ reponse, probleme });
 });
 
@@ -88,6 +90,7 @@ router.post('/:id/accepter', requireAuth, async (req, res) => {
   probleme.statut = 'RESOLU';
   await probleme.save();
   await fermerSalon({ probleme: probleme._id }, 'RESOLU');
+  await notifier([reponse.auteur, ...reponse.contributeurs], { type: 'REPONSE_ACCEPTEE', acteur: req.user._id, probleme: probleme._id, reponse: reponse._id });
   await reponse.populate(AUTEURS);
   res.json({ reponse, probleme });
 });

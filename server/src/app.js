@@ -12,6 +12,7 @@ import commentaireRoutes from './routes/commentaires.js';
 import adminRoutes from './routes/admin.js';
 import { communautes, reactions, recherche, signets } from './routes/social.js';
 import salonRoutes from './routes/salons.js';
+import notificationRoutes from './routes/notifications.js';
 import { errorHandler, notFoundRoute } from './middleware/error.js';
 import path from 'node:path';
 
@@ -43,6 +44,7 @@ export function createApp() {
   app.use('/api/communautes', communautes);
   app.use('/api/recherche', recherche);
   app.use('/api/salons', salonRoutes);
+  app.use('/api/notifications', notificationRoutes);
 
   app.use('/api', notFoundRoute);
   // Un journal ou un PDF envoyé par un membre se télécharge, il ne s'ouvre pas dans le site

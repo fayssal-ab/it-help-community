@@ -13,6 +13,7 @@ import { Problem, Salon, SalonMessage } from '../models/index.js';
 import { DUREE_INACTIVITE } from '../models/Salon.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { badRequest, conflict, forbidden, HttpError, notFound } from '../utils/httpError.js';
+import { notifier } from '../utils/notifications.js';
 import { ajouterReponse } from '../utils/reponses.js';
 import { fermerInactifs, fermerSalon } from '../utils/salons.js';
 import { requireFields } from '../utils/validate.js';
@@ -68,6 +69,7 @@ router.post('/', requireAuth, async (req, res) => {
   try {
     const salon = await Salon.create({ probleme: probleme._id, hote: req.user._id, participants: [{ user: req.user._id }] });
     await systeme(salon._id, req.user, 'a ouvert le salon');
+    await notifier([probleme.auteur], { type: 'SALON_OUVERT', acteur: req.user._id, probleme: probleme._id, salon: salon._id });
     res.status(201).json({ salon: { _id: salon._id } });
   } catch (err) {
     if (err?.code !== 11000) throw err;
@@ -164,6 +166,9 @@ router.post('/:id/publier', requireAuth, requireRole('Helper', 'Admin'), async (
   }
   await Salon.updateOne({ _id: salon._id }, { reponse: resultat.reponse._id });
   await systeme(salon._id, req.user, 'a publié la solution');
+  await notifier([resultat.probleme.auteur, ...contributeurs, ...salon.participants.map((p) => p.user)], {
+    type: 'SOLUTION_PUBLIEE', acteur: req.user._id, probleme: salon.probleme, reponse: resultat.reponse._id, salon: salon._id,
+  });
   res.status(201).json({ reponse: resultat.reponse });
 });
 

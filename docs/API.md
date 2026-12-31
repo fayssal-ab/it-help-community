@@ -87,6 +87,28 @@ Un seul salon ouvert par problème. Il se ferme après 24 heures sans activité,
 | POST | `/salons/:id/publier` | participant Helper ou Admin | 201 `{ reponse }`, signée par lui et créditée aux autres rédacteurs ; ferme le salon |
 | POST | `/salons/:id/fermer` | hôte, auteur du problème, Admin | |
 
+## Notifications
+
+Un membre est prévenu de ce que les autres font sur ses publications et ses réponses, jamais de ses propres actions. Le même événement ne prévient qu'une fois, même si une réaction est retirée puis remise. Elles sont effacées après 90 jours, ou avec la publication, la réponse ou le commentaire concerné. Toutes les routes portent sur les notifications du membre connecté.
+
+| Méthode | Route | Accès | Notes |
+|---|---|---|---|
+| GET | `/notifications?page=&nonLues=1` | membre | `{ notifications, nonLues, pagination }`, les plus récentes d'abord, 20 par page ; `nonLues` est le total des non lues |
+| GET | `/notifications/compte` | membre | `{ nonLues }`, pour la pastille |
+| POST | `/notifications/:id/lue` | destinataire | `{ nonLues }` · 404 si elle appartient à un autre membre |
+| POST | `/notifications/lues` | membre | `{ nonLues: 0 }`, tout marquer comme lu |
+
+`notification` = `{ _id, type, acteur, probleme: { _id, titre, type }, reponse, commentaire, salon, reaction, lue, createdAt }`.
+
+| `type` | Prévient |
+|---|---|
+| `REPONSE` | l'auteur du problème |
+| `COMMENTAIRE` | l'auteur de la publication ou de la réponse commentée (`reponse` est alors rempli) |
+| `REPONSE_ACCEPTEE` | l'auteur de la réponse et ses co-rédacteurs |
+| `REACTION` | l'auteur de la publication ou de la réponse ; `reaction` : `UTILE`, `MEME_PROBLEME`, `MERCI` |
+| `SALON_OUVERT` | l'auteur du problème |
+| `SOLUTION_PUBLIEE` | l'auteur du problème, les rédacteurs et les participants du salon |
+
 Exemple dans une route (Partie 2) :
 
 ```js

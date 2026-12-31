@@ -13,6 +13,7 @@ import { TYPES_REACTION } from '../models/Reaction.js';
 import { optionalAuth, requireAuth } from '../middleware/auth.js';
 import { badRequest, notFound } from '../utils/httpError.js';
 import { avecSuivi, commencantPar } from '../utils/publications.js';
+import { notifier } from '../utils/notifications.js';
 import { avecReactions } from '../utils/reactions.js';
 
 const MEMBRE = 'prenom nom role avatar';
@@ -38,6 +39,10 @@ reactions.post('/', async (req, res) => {
   const document = await lireCible(req.body ?? {});
   const cle = { cible: req.body.cible, cibleId: document._id, auteur: req.user._id, type: req.body.type };
   await Reaction.updateOne(cle, { $setOnInsert: cle }, { upsert: true });
+  await notifier([document.auteur], {
+    type: 'REACTION', acteur: req.user._id, reaction: cle.type,
+    ...(cle.cible === 'Reponse' ? { probleme: document.probleme, reponse: document._id } : { probleme: document._id }),
+  });
   res.status(201).json(await etat(document, req.user));
 });
 
