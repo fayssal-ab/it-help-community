@@ -1,13 +1,24 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import Page from '../components/Page'
+import { Illustration } from '../components/Pictos'
+import { useTitre } from '../hooks/useTitre'
 
 export default function NotFound() {
+  useTitre('Page introuvable')
+  const navigate = useNavigate()
+  const { key } = useLocation()
   return (
-    <div className="grid min-h-[60vh] place-items-center text-center">
-      <div>
-        <p className="font-mono text-5xl font-bold text-lime-dark">404</p>
-        <p className="mt-3 text-muted">Cette page n'existe pas.</p>
-        <Link to="/" className="btn btn-ink mt-6">Retour à l'accueil</Link>
-      </div>
-    </div>
+    <Page>
+      <section className="carte px-6 py-12 text-center">
+        <Illustration name="introuvable" className="mx-auto mb-6 h-44 w-auto" />
+        <h1 className="titre-page">Cette page n'existe pas</h1>
+        <p className="mx-auto mt-1 max-w-md text-ink-2">L'adresse est peut-être incomplète, ou la publication a été supprimée.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <Link to="/" className="btn btn-plein">Aller à l'accueil</Link>
+          <Link to="/recherche" className="btn">Rechercher</Link>
+          {key !== 'default' && <button type="button" className="btn" onClick={() => navigate(-1)}>Page précédente</button>}
+        </div>
+      </section>
+    </Page>
   )
 }

@@ -6,3 +6,5 @@ dist/
 coverage/
 # Images envoyées par les utilisateurs
 server/uploads/
+# Fichiers joints des données de démonstration
+!server/scripts/exemples/fichiers/*.log

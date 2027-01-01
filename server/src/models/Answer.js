@@ -12,6 +12,9 @@ const answerSchema = new mongoose.Schema(
     auteur: { type: ObjectId, ref: 'User', required: [true, "L'auteur est obligatoire"] },
     contenu: { type: String, required: [true, 'Le contenu est obligatoire'], trim: true, maxlength: 10000 },
     estAcceptee: { type: Boolean, default: false },
+    // Réponse rédigée à plusieurs dans un salon d'aide
+    salon: { type: ObjectId, ref: 'Salon', default: null },
+    contributeurs: [{ type: ObjectId, ref: 'User' }],
     votes: { type: Number, default: 0 },
   },
   { timestamps: true, collection: 'answers' },

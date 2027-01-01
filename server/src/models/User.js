@@ -26,6 +26,12 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ROLES, default: 'User' },
     statut: { type: String, enum: STATUTS_COMPTE, default: 'ACTIF' },
     bio: { type: String, trim: true, maxlength: 500, default: '' },
+    avatar: { type: String, default: '' },
+    // Fil « Pour vous » : technologies et communautés suivies
+    interets: { type: [String], default: [] },
+    communautes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Category' }],
+    signets: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Problem' }], select: false },
+    vuLe: { type: Date, default: null },
     // Champs du Helper (dictionnaire des données)
     specialites: { type: [String], default: [] },
     nbreReponses: { type: Number, default: 0, min: 0 },
@@ -36,6 +42,8 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true, collection: 'users' },
 );
+
+export const DELAI_EN_LIGNE = 5 * 60 * 1000;
 
 userSchema.virtual('nomComplet').get(function () {
   return `${this.prenom} ${this.nom}`;
@@ -63,6 +71,10 @@ userSchema.methods.toPublic = function () {
     role: this.role,
     statut: this.statut,
     bio: this.bio,
+    avatar: this.avatar,
+    interets: this.interets,
+    communautes: this.communautes,
+    enLigne: Boolean(this.vuLe && Date.now() - this.vuLe < DELAI_EN_LIGNE),
     specialites: this.specialites,
     nbreReponses: this.nbreReponses,
     createdAt: this.createdAt,

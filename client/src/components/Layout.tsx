@@ -1,69 +1,54 @@
-/** Barre latérale + contenu, comme dans les maquettes (Partie 1). Ajoutez vos liens dans NAV. */
-import { useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+/** Cadre de l'application : barre du haut, navigation à gauche, page au centre. Les liens sont dans cadre/liens.ts. */
+import { useCallback, useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { CHEMIN_SALONS } from '../api/salons'
+import { CHEMIN_COMMUNAUTES } from '../api/social'
 import { useAuth } from '../auth/AuthContext'
-import { Icon, type IconName } from './Icon'
-import { Avatar, Logo, RoleBadge } from './ui'
-import type { Role } from '../types'
-
-const NAV: { to: string; label: string; icon: IconName; membre?: boolean; roles?: Role[] }[] = [
-  { to: '/problemes', label: 'Fil des problèmes', icon: 'list' },
-  { to: '/problemes/nouveau', label: 'Publier un problème', icon: 'plus', membre: true },
-  { to: '/recherche', label: 'Recherche', icon: 'search' },
-  { to: '/mes-demandes', label: 'Mes demandes', icon: 'inbox', membre: true },
-  { to: '/profil', label: 'Mon profil', icon: 'user', membre: true },
-  { to: '/admin', label: 'Administration', icon: 'shield', roles: ['Admin'] },
-  { to: '/admin/categories', label: 'Catégories', icon: 'folder', roles: ['Admin'] },
-]
+import { useApi } from '../hooks/useApi'
+import type { Communaute, Salon } from '../types'
+import BarreHaut from './cadre/BarreHaut'
+import BarreMobile from './cadre/BarreMobile'
+import { useDefilement } from './cadre/defilement'
+import Laterale from './cadre/Laterale'
+import { pleinEcran, sansBarreBas } from './cadre/mobile'
+import Raccourcis from './cadre/Raccourcis'
+import { useRaccourcis } from './cadre/touches'
+import RevenirEnHaut from './cadre/RevenirEnHaut'
+import Volet from './cadre/Volet'
+import { Symbole } from './ui'
 
 export default function Layout() {
-  const { user, loading, logout } = useAuth()
-  const [open, setOpen] = useState(false)
-  if (loading) return <div className="grid min-h-screen place-items-center text-muted">Chargement…</div>
+  const { loading } = useAuth()
+  const lecture = new URLSearchParams(useLocation().search).get('lecture') === '1'
+  if (loading) return <p role="status" className="grid min-h-dvh place-items-center"><Symbole className="size-14 motion-safe:animate-pulse" /><span className="sr-only">Chargement…</span></p>
+  if (lecture) return <main id="contenu" className="px-5 py-8"><Outlet /></main>
+  return <Cadre />
+}
 
-  // Sans compte, on peut seulement consulter et rechercher
-  const liens = NAV.filter((n) => (n.roles ? user && n.roles.includes(user.role) : user || !n.membre))
-
-  const sidebar = (
-    <aside className="flex h-full flex-col gap-1.5 bg-ink px-4 py-5 text-[#C9CCE0]">
-      <div className="mx-1.5 mb-6"><Logo dark /></div>
-      <p className="mx-2.5 mb-1.5 text-[10.5px] font-semibold tracking-[1.4px] text-[#6E7493] uppercase">Communauté</p>
-      {liens.map((n) => (
-        <NavLink key={n.to} to={n.to} end onClick={() => setOpen(false)}
-          className={({ isActive }) => `flex items-center gap-3 rounded-[10px] px-3 py-2.5 font-medium transition ${isActive ? 'bg-ink-3 text-white [&_svg]:text-lime' : 'text-[#B9BDD6] hover:bg-ink-2 hover:text-white'}`}>
-          <Icon name={n.icon} />{n.label}
-        </NavLink>
-      ))}
-      {user ? <div className="mt-auto flex items-center gap-2.5 rounded-xl bg-ink-2 p-3">
-        <Avatar user={user} />
-        <div className="min-w-0 flex-1">
-          <b className="block truncate text-[13px] text-white">{user.prenom} {user.nom}</b>
-          <span className="flex items-center gap-1.5 text-[11.5px] text-[#8D93AF]">{user.role === 'User' ? 'Membre' : <RoleBadge role={user.role} />}</span>
-        </div>
-        <button onClick={logout} title="Se déconnecter" aria-label="Se déconnecter" className="rounded-lg p-1.5 text-[#8D93AF] hover:bg-ink-3 hover:text-white">
-          <Icon name="logout" />
-        </button>
-      </div> : <Link to="/connexion" className="btn btn-lime mt-auto">Se connecter</Link>}
-    </aside>
-  )
+function Cadre() {
+  const [volet, setVolet] = useState(false)
+  const [aide, setAide] = useState(false)
+  const salons = useApi<{ salons: Salon[] }>(CHEMIN_SALONS, 60_000).data?.salons.length ?? 0
+  const communautes = useApi<{ communautes: Communaute[] }>(CHEMIN_COMMUNAUTES).data?.communautes ?? []
+  const ouvrirAide = useCallback(() => setAide(true), [])
+  useRaccourcis(ouvrirAide)
+  useDefilement()
+  const { pathname } = useLocation()
+  const plein = pleinEcran(pathname)
+  const navigation = <Laterale communautes={communautes} salons={salons} />
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[244px_1fr]">
-      <div className="sticky top-0 hidden h-screen lg:block">{sidebar}</div>
-      {/* mobile */}
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-paper/90 px-4 py-3 backdrop-blur lg:hidden">
-        <Logo />
-        <button className="btn px-2.5 py-2" onClick={() => setOpen(true)} aria-label="Ouvrir le menu"><Icon name="menu" /></button>
-      </header>
-      {open && (
-        <div className="fixed inset-0 z-30 lg:hidden">
-          <button className="absolute inset-0 bg-ink/50" aria-label="Fermer le menu" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 w-[260px]">{sidebar}</div>
-        </div>
-      )}
-      <main className="min-w-0 px-5 py-7 lg:px-8">
-        <Outlet />
-      </main>
-    </div>
+    <>
+      <a href="#contenu" className="btn btn-plein sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">Aller au contenu</a>
+      <BarreHaut salons={salons} onMenu={() => setVolet(true)} onRaccourcis={ouvrirAide} />
+      <div className={`mx-auto max-w-[96rem] lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] ${plein ? 'md:pt-14' : 'pt-[calc(3.5rem+env(safe-area-inset-top))] md:pt-14'}`}>
+        <div className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto px-2 py-4 [scrollbar-width:thin] lg:block">{navigation}</div>
+        <main id="contenu" tabIndex={-1} className={`min-w-0 outline-none md:pb-0 ${plein ? '' : 'pb-[calc(4rem+env(safe-area-inset-bottom))]'}`}><Outlet /></main>
+      </div>
+      {!sansBarreBas(pathname) && <BarreMobile salons={salons} />}
+      <RevenirEnHaut />
+      {volet && <Volet onClose={() => setVolet(false)}>{navigation}</Volet>}
+      {aide && <Raccourcis onClose={() => setAide(false)} />}
+    </>
   )
 }

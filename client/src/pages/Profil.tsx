@@ -1,43 +1,34 @@
 /** BF02 — Consultation et modification du profil (maquette 09). */
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { api, ApiError } from '../api/client'
-import { Alert, Avatar, Field, PasswordMeter, RoleBadge } from '../components/ui'
+import PhotoProfil from '../components/membres/PhotoProfil'
+import ProfilMembre from '../components/membres/ProfilMembre'
+import { Icon } from '../components/Icon'
+import { Alert, Field, PasswordMeter } from '../components/ui'
+import { useTitre } from '../hooks/useTitre'
 import type { Utilisateur } from '../types'
 
 export default function Profil() {
   const { user, setUser } = useAuth()
+  useTitre('Mon profil')
   if (!user) return null
-  const depuis = new Date(user.createdAt).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
-
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <header className="card flex flex-wrap items-center gap-5 p-6">
-        <Avatar user={user} size="lg" />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-[26px] font-extrabold tracking-tight">{user.prenom} {user.nom}</h1>
-            <RoleBadge role={user.role} />
-          </div>
-          <p className="text-muted">{user.email} · membre depuis {depuis}</p>
-          {user.specialites.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{user.specialites.map((s) => <span key={s} className="tag">{s}</span>)}</div>}
+    <ProfilMembre user={user} action={<Link to="?onglet=modifier" className="btn"><Icon name="crayon" className="size-4" />Modifier le profil</Link>}
+      edition={
+        <div className="grid items-start gap-4 max-md:gap-2 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <InfosForm user={user} onSaved={setUser} />
+          <div className="space-y-4 max-md:space-y-2"><PhotoProfil /><PasswordForm /></div>
         </div>
-        {user.role !== 'User' && (
-          <div className="rounded-xl bg-paper px-5 py-3 text-center">
-            <b className="block text-2xl">{user.nbreReponses}</b><span className="text-xs text-muted">réponses</span>
-          </div>
-        )}
-      </header>
-      <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-        <InfosForm user={user} onSaved={setUser} />
-        <PasswordForm />
-      </div>
-    </div>
+      } />
   )
 }
 
+const liste = (texte: string) => texte.split(',').map((s) => s.trim()).filter(Boolean)
+
 function InfosForm({ user, onSaved }: { user: Utilisateur; onSaved: (u: Utilisateur) => void }) {
-  const [form, setForm] = useState({ prenom: user.prenom, nom: user.nom, bio: user.bio, specialites: user.specialites.join(', ') })
+  const [form, setForm] = useState({ prenom: user.prenom, nom: user.nom, bio: user.bio, specialites: user.specialites.join(', '), interets: user.interets.join(', ') })
   const [msg, setMsg] = useState<{ tone: 'error' | 'success'; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -48,7 +39,7 @@ function InfosForm({ user, onSaved }: { user: Utilisateur; onSaved: (u: Utilisat
     try {
       const { user: u } = await api.patch<{ user: Utilisateur }>('/utilisateurs/moi', {
         prenom: form.prenom, nom: form.nom, bio: form.bio,
-        specialites: form.specialites.split(',').map((s) => s.trim()).filter(Boolean),
+        specialites: liste(form.specialites), interets: liste(form.interets),
       })
       onSaved(u)
       setMsg({ tone: 'success', text: 'Profil enregistré' })
@@ -60,20 +51,23 @@ function InfosForm({ user, onSaved }: { user: Utilisateur; onSaved: (u: Utilisat
   }
 
   return (
-    <form onSubmit={submit} className="card space-y-4 p-6">
-      <h2 className="text-[17px] font-bold">Informations</h2>
+    <form onSubmit={submit} className="carte space-y-5 p-4 sm:p-5">
+      <h2 className="titre-section">Modifier mes informations</h2>
       {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Prénom"><input className="input" value={form.prenom} onChange={(e) => setForm({ ...form, prenom: e.target.value })} required /></Field>
         <Field label="Nom"><input className="input" value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} required /></Field>
       </div>
       <Field label="Bio" hint={`${form.bio.length}/500`}>
-        <textarea className="input min-h-24" maxLength={500} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} placeholder="Quelques mots sur vous, votre domaine…" />
+        <textarea className="input min-h-28" maxLength={500} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} placeholder="Quelques mots sur vous, votre domaine…" />
       </Field>
-      <Field label="Spécialités" hint="Séparées par des virgules, ex. : Réseau, Windows, Linux">
+      <Field label="Spécialités" hint="Ce que vous savez dépanner, séparé par des virgules, ex. : Réseau, Windows, Linux">
         <input className="input" value={form.specialites} onChange={(e) => setForm({ ...form, specialites: e.target.value })} />
       </Field>
-      <button className="btn btn-ink" disabled={busy}>{busy ? 'Enregistrement…' : 'Enregistrer'}</button>
+      <Field label="Technologies suivies" hint="Elles composent votre fil « Pour vous », ex. : docker, dns, react">
+        <input className="input" value={form.interets} onChange={(e) => setForm({ ...form, interets: e.target.value })} />
+      </Field>
+      <div><button className="btn btn-plein" disabled={busy}>{busy ? 'Enregistrement…' : 'Enregistrer'}</button></div>
     </form>
   )
 }
@@ -99,8 +93,8 @@ function PasswordForm() {
   }
 
   return (
-    <form onSubmit={submit} className="card space-y-4 self-start p-6">
-      <h2 className="text-[17px] font-bold">Sécurité</h2>
+    <form onSubmit={submit} className="carte space-y-5 p-4 sm:p-5">
+      <h2 className="titre-section">Changer de mot de passe</h2>
       {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
       <Field label="Mot de passe actuel">
         <input className="input" type="password" autoComplete="current-password" value={form.ancien} onChange={(e) => setForm({ ...form, ancien: e.target.value })} />

@@ -1,0 +1,12 @@
+{
+  "name": "IT Help Community",
+  "short_name": "IT Help",
+  "description": "Posez une question informatique, partagez ce que vous savez, résolvez à plusieurs.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#eef1f6",
+  "theme_color": "#ffffff",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }, { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png" }]
+}
